@@ -27,7 +27,7 @@ class FtsApp extends StatelessWidget {
     return AppScope(
       state: state,
       child: MaterialApp(
-        title: 'FTS',
+        title: 'SenIci',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const Shell(),

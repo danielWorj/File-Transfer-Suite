@@ -125,15 +125,10 @@ class Brand extends StatelessWidget {
   final String subtitle;
   @override
   Widget build(BuildContext context) => Row(children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(kRadiusSm)),
-          child: const Icon(Icons.swap_horiz, size: 18, color: Colors.white),
-        ),
+        Image.asset('assets/senici.png', width: 32, height: 32, filterQuality: FilterQuality.medium),
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('FTS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          const Text('SenIci', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           Text(subtitle, style: T.sub),
         ]),
       ]);

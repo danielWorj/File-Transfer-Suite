@@ -18,7 +18,7 @@ import qrcode
 from flask import Blueprint, after_this_request, jsonify, request, send_file
 from flask_socketio import SocketIO, disconnect, emit
 
-from service.transfertservice import get_local_ip, transfert_service
+from service.transfertservice import BASE_DIR, get_local_ip, transfert_service
 
 transfert_bp = Blueprint("transfert", __name__, url_prefix="/api")
 
@@ -127,6 +127,8 @@ def info():
     if not _is_local_request():
         return jsonify({"detail": "Accès refusé"}), 403
     return jsonify({
+        "app": "fts",
+        "base_dir": str(BASE_DIR),
         "hostname": pysocket.gethostname(),
         "ip": get_local_ip(),
         "port": SERVER_PORT,

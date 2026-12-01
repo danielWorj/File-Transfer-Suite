@@ -156,7 +156,7 @@ class AppState extends ChangeNotifier {
   List<TransferFile> get pendingDownloads => received.where((f) => !isDownloaded(f)).toList();
   int get newCount => pendingDownloads.length;
 
-  /// Enregistre le fichier dans Téléchargements/FTS. Retourne le chemin.
+  /// Enregistre le fichier dans Téléchargements/SenIci. Retourne le chemin.
   Future<String?> download(TransferFile f, {bool silent = false}) async {
     if (isDownloaded(f)) return downloaded[f.id];
     if (downloading.containsKey(f.id)) return null;

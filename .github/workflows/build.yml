@@ -1,63 +1,24 @@
-# Compilation automatique de FTS sur les serveurs de GitHub.
-# Déclenchement : à chaque push sur main, ou à la main (onglet Actions > Build FTS > Run workflow).
+# Compilation automatique de SenIci sur les serveurs de GitHub.
+# Déclenchement : à chaque push sur main ou v2, ou à la main (onglet Actions > Build SenIci > Run workflow).
 # Résultats : onglet Actions > dernier run > section « Artifacts ».
-name: Build FTS
+name: Build SenIci
 
+# Déclenchement du workflow : push sur main ou v2, ou déclenchement manuel.
 on:
   push:
-    branches: [main, v2]
+    branches: [main, v2] # Après un push sur main ou v2, le workflow se déclenche automatiquement.
+  # Déclenchement manuel du workflow (onglet Actions > Build SenIci > Run workflow)
   workflow_dispatch:
 
 env:
-  FLUTTER_VERSION: "3.47.6"
+  FLUTTER_VERSION: "3.47.6" # Version de Flutter utilisée pour compiler l'application de bureau et l'APK Android.
 
+# Définition des jobs du workflow.
+# 1. « android » construit l'APK.
+# 2. « windows » attend l'APK (needs: android), l'embarque avec le serveur
+#    (la page web le propose au téléphone), puis construit le .exe et l'installateur.
 jobs:
-  windows:
-    name: Windows (installateur .exe)
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # 1. Serveur Python -> release/FTS/server/Fts.exe (sans console)
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Serveur (PyInstaller)
-        working-directory: backend
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
-          python -m PyInstaller app.spec --clean --noconfirm --distpath ../release/FTS/server --workpath build
-
-      # 2. Application de bureau Flutter -> release/FTS/
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - name: Application de bureau (Flutter Windows)
-        working-directory: desktop
-        run: |
-          flutter pub get
-          flutter build windows --release
-          Copy-Item -Recurse -Force build/windows/x64/runner/Release/* ../release/FTS/
-
-      # 3. Installateur Inno Setup -> release/FTS-Setup-1.0.0.exe
-      - name: Installateur (Inno Setup)
-        run: |
-          choco install innosetup --no-progress -y
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\fts.iss
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FTS-Windows-Installateur
-          path: release/FTS-Setup-*.exe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FTS-Windows-Portable
-          path: release/FTS/
-
-  android:
+  android: # Le job pour compiler l'APK Android.
     name: Android (APK)
     runs-on: ubuntu-latest
     steps:
@@ -76,7 +37,61 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ../SenIci.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FTS-Android-APK
-          path: fts/build/app/outputs/flutter-apk/app-release.apk
+          name: SenIci-Android-APK
+          path: SenIci.apk
+
+  windows: # Le job pour compiler l'application de bureau Windows et créer l'installateur .exe.
+    name: Windows (installateur .exe)
+    runs-on: windows-latest # Le job s'exécute sur un runner Windows.
+    needs: android # Attend l'APK, qui est embarqué dans l'installation.
+    steps:
+      - uses: actions/checkout@v4 # Récupère le code source du dépôt GitHub.
+
+      # 1. Serveur Python -> release/SenIci/server/SenIciServer.exe (sans console)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Serveur (PyInstaller)
+        working-directory: backend # dossier backend contient le code du serveur Python.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          python -m PyInstaller app.spec --clean --noconfirm --distpath ../release/SenIci/server --workpath build
+
+      # 2. APK -> release/SenIci/server/mobile/SenIci.apk
+      #    (bouton « Télécharger l'application » de la page web ouverte par le QR code)
+      - uses: actions/download-artifact@v4
+        with:
+          name: SenIci-Android-APK
+          path: release/SenIci/server/mobile
+
+      # 3. Application de bureau Flutter -> release/SenIci/SenIci.exe
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Application de bureau (Flutter Windows)
+        working-directory: desktop
+        run: |
+          flutter pub get
+          flutter build windows --release
+          Copy-Item -Recurse -Force build/windows/x64/runner/Release/* ../release/SenIci/
+
+      # 4. Installateur Inno Setup -> release/SenIci-Setup-1.0.0.exe
+      - name: Installateur (Inno Setup)
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\fts.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SenIci-Windows-Installateur
+          path: release/SenIci-Setup-*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SenIci-Windows-Portable
+          path: release/SenIci/

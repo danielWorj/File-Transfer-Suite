@@ -1,5 +1,5 @@
 """
-Point d'entrée du serveur FTS (Flask + Socket.IO).
+Point d'entrée du serveur SenIci (Flask + Socket.IO).
 
 Lancé en arrière-plan par l'application de bureau, sans fenêtre de console.
 - Sert l'API (`/api/...`) et la page web ouverte par le QR code (`/app/`).
@@ -37,7 +37,7 @@ import argparse  # noqa: E402
 import logging  # noqa: E402
 
 import qrcode  # noqa: E402
-from flask import Flask, redirect, request, send_from_directory  # noqa: E402
+from flask import Flask, jsonify, redirect, request, send_file, send_from_directory  # noqa: E402
 from flask_cors import CORS  # noqa: E402
 
 from api.transfertapi import (  # noqa: E402
@@ -59,6 +59,19 @@ KEY_FILE = CERT_DIR / "key.pem"
 # un dossier static placé à côté de l'EXE a priorité (mise à jour facile).
 _BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR))
 STATIC_DIR = BASE_DIR / "static" if (BASE_DIR / "static").exists() else _BUNDLE_DIR / "static"
+
+# Application Android distribuée par le PC (page web > « Télécharger »).
+MOBILE_DIR = BASE_DIR / "mobile"
+
+
+def find_apk():
+    """APK fourni avec l'installation : mobile/SenIci.apk (ou le premier .apk trouvé)."""
+    preferred = MOBILE_DIR / "SenIci.apk"
+    if preferred.exists():
+        return preferred
+    found = sorted(MOBILE_DIR.glob("*.apk")) if MOBILE_DIR.exists() else []
+    return found[0] if found else None
+
 
 # Anciennes pages, remplacées par la page unique index.html.
 LEGACY_PAGES = {"reception.html", "envoi.html", "historique.html"}
@@ -90,6 +103,24 @@ def create_app(port: int, scheme: str):
     def root():
         qs = request.query_string.decode()
         return redirect("/app/" + (f"?{qs}" if qs else ""))
+
+    @app.route("/api/apk")
+    def apk_info():
+        apk = find_apk()
+        return jsonify({"available": bool(apk), "size": apk.stat().st_size if apk else 0})
+
+    @app.route("/download/SenIci.apk")
+    def apk_download():
+        apk = find_apk()
+        if not apk:
+            return jsonify({"detail": "Application mobile non disponible"}), 404
+        return send_file(
+            apk,
+            as_attachment=True,
+            download_name="SenIci.apk",
+            mimetype="application/vnd.android.package-archive",
+            max_age=0,
+        )
 
     @app.route("/app/")
     @app.route("/app/<path:path>")
@@ -138,7 +169,7 @@ def _watch_parent(pid: int) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Serveur FTS")
+    parser = argparse.ArgumentParser(description="Serveur SenIci")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--console", action="store_true")
     parser.add_argument("--https", action="store_true", help="HTTPS avec certs/cert.pem et certs/key.pem")
@@ -158,7 +189,7 @@ def main():
     app, socketio = create_app(args.port, scheme)
 
     url = pairing_url()
-    logging.info("Serveur FTS démarré sur %s:%s (IP locale %s)", HOST, args.port, get_local_ip())
+    logging.info("Serveur SenIci démarré sur %s:%s (IP locale %s)", HOST, args.port, get_local_ip())
     if args.console and url:
         qr = qrcode.QRCode(border=1)
         qr.add_data(url)

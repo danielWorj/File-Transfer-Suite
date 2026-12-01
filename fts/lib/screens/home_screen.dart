@@ -16,13 +16,8 @@ class HomeScreen extends StatelessWidget {
     final app = AppScope.of(context);
     return Column(children: [
       ScreenHeader(
-        title: 'FTS',
-        leading: Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(kRadiusSm)),
-          child: const Icon(Icons.swap_horiz, size: 18, color: Colors.white),
-        ),
+        title: 'SenIci',
+        leading: Image.asset('assets/senici.png', width: 30, height: 30, filterQuality: FilterQuality.medium),
         actions: [
           IconButton(onPressed: () => openSettings(context), icon: const Icon(Icons.settings_outlined, color: C.ink2)),
         ],
@@ -60,7 +55,7 @@ class _NotConnected extends StatelessWidget {
               const Divider(),
               const SizedBox(height: 14),
               for (final (i, s) in const [
-                'Lancez FTS sur votre ordinateur',
+                'Lancez SenIci sur votre ordinateur',
                 'Connectez les deux appareils au même WiFi',
                 'Scannez le QR code affiché sur le PC',
               ].indexed)

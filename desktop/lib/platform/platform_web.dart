@@ -1,5 +1,5 @@
 /// Mode test dans le navigateur : l'interface de bureau se connecte au
-/// serveur FTS déjà lancé sur ce PC (python main.py).
+/// serveur SenIci déjà lancé sur ce PC (python main.py).
 library;
 
 import 'dart:typed_data';
@@ -24,7 +24,7 @@ Future<int> ensureServer() async {
     } catch (_) {}
   }
   throw Exception(
-    'Mode navigateur : aucun serveur FTS trouvé. Lancez d\'abord le serveur (python main.py dans le dossier backend).',
+    'Mode navigateur : aucun serveur SenIci trouvé. Lancez d\'abord le serveur (python main.py dans le dossier backend).',
   );
 }
 

@@ -196,7 +196,7 @@ Future<String?> askAddress(BuildContext context) {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Adresse du PC', style: T.title),
         const SizedBox(height: 6),
-        const Text("Recopiez l'adresse affichée sous le QR code dans FTS sur l'ordinateur.",
+        const Text("Recopiez l'adresse affichée sous le QR code dans SenIci sur l'ordinateur.",
             style: TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 16),
         TextField(

@@ -58,7 +58,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='Fts',
+    name='SenIciServer',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

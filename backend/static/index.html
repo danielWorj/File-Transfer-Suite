@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<title>FTS — Transfert de fichiers</title>
+<title>SenIci — Transfert de fichiers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 8h13l-4-4M20 16H7l4 4"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M5 16V10a7 7 0 0 1 14 0v6zM8 5 6.5 3M16 5l1.5-2"/><circle cx="9.5" cy="8.5" r=".6"/><circle cx="14.5" cy="8.5" r=".6"/><path d="M8 16v3M16 16v3"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></symbol>
@@ -37,9 +39,9 @@
   <div class="gate-card">
     <span class="gate-ico"><svg class="i lg"><use href="#i-scan"/></svg></span>
     <h1 id="gate-title">Scannez le QR code</h1>
-    <p id="gate-text">Ouvrez FTS sur votre ordinateur, puis scannez le QR code affiché avec l'appareil photo de ce téléphone.</p>
+    <p id="gate-text">Ouvrez SenIci sur votre ordinateur, puis scannez le QR code affiché avec l'appareil photo de ce téléphone.</p>
     <ol class="steps">
-      <li>Lancez FTS sur l'ordinateur</li>
+      <li>Lancez SenIci sur l'ordinateur</li>
       <li>Connectez ce téléphone au même WiFi</li>
       <li>Scannez le QR code affiché</li>
     </ol>
@@ -50,11 +52,18 @@
 <div id="app" class="app" hidden>
   <header class="head">
     <div class="head-in">
-      <span class="logo"><svg class="i"><use href="#i-logo"/></svg></span>
-      <b class="brand">FTS</b>
+      <img class="logo-img" src="icon-192.png" alt="" width="30" height="30">
+      <b class="brand">SenIci</b>
       <span id="conn" class="badge ok"><span class="dot"></span><span id="conn-label">Connecté</span></span>
     </div>
   </header>
+
+  <!-- Application Android : téléchargée directement depuis le PC (Android uniquement) -->
+  <div class="appbar" id="appbar" hidden>
+    <span class="appbar-ico"><img src="icon-192.png" alt="" width="36" height="36"></span>
+    <div class="appbar-txt"><b>Application SenIci</b><span id="apk-sub">Android</span></div>
+    <a class="btn btn-primary btn-sm" id="apk-dl" href="/download/SenIci.apk" download="SenIci.apk"><svg class="i sm"><use href="#i-download"/></svg>Télécharger</a>
+  </div>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-recv" aria-selected="true" data-view="recv">

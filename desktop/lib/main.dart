@@ -18,7 +18,7 @@ class FtsDesktop extends StatelessWidget {
   Widget build(BuildContext context) => StateScope(
         state: state,
         child: MaterialApp(
-          title: 'FTS — File Transfer Suite',
+          title: 'SenIci',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
           home: const Shell(),

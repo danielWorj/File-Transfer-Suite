@@ -1,4 +1,4 @@
-/// Client local (127.0.0.1) du serveur FTS pour l'application de bureau.
+/// Client local (127.0.0.1) du serveur SenIci pour l'application de bureau.
 library;
 
 import 'package:dio/dio.dart';
@@ -226,7 +226,7 @@ class DesktopApi {
       return await call();
     } on DioException catch (e) {
       if (e.type == DioExceptionType.cancel) throw ApiException('Annulé.');
-      throw ApiException('Serveur FTS injoignable.');
+      throw ApiException('Serveur SenIci injoignable.');
     }
   }
 

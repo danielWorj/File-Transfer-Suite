@@ -241,7 +241,7 @@ class DesktopState extends ChangeNotifier {
     }
   }
 
-  /// « Tout télécharger » : enregistre les fichiers dans Téléchargements\FTS
+  /// « Tout télécharger » : enregistre les fichiers dans Téléchargements\SenIci
   /// puis ouvre le dossier.
   Future<void> downloadMany(List<TransferFile> list) async {
     if (bulkRunning || list.isEmpty) return;

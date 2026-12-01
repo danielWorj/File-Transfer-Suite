@@ -21,11 +21,11 @@ class PermissionPanel extends StatelessWidget {
             child: const Icon(Icons.shield_outlined, color: C.primary, size: 26),
           ),
           const SizedBox(height: 18),
-          const Text('Autoriser FTS à accéder à vos fichiers',
+          const Text('Autoriser SenIci à accéder à vos fichiers',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3, height: 1.3)),
           const SizedBox(height: 10),
           const Text(
-            'Pour parcourir et envoyer n\'importe quel fichier de votre téléphone, FTS a besoin de l\'autorisation « Accès à tous les fichiers ».',
+            'Pour parcourir et envoyer n\'importe quel fichier de votre téléphone, SenIci a besoin de l\'autorisation « Accès à tous les fichiers ».',
             style: TextStyle(fontSize: 13, color: C.muted, height: 1.5),
           ),
           const SizedBox(height: 20),
@@ -46,7 +46,7 @@ class PermissionPanel extends StatelessWidget {
           const Divider(),
           const SizedBox(height: 12),
           const Text(
-            'Vous pouvez retirer cette autorisation à tout moment dans Paramètres › Applications › FTS.',
+            'Vous pouvez retirer cette autorisation à tout moment dans Paramètres › Applications › SenIci.',
             style: TextStyle(fontSize: 12, color: C.muted),
           ),
         ]),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Couleurs de la charte FTS (voir ui/designui.html).
+/// Couleurs de la charte SenIci (voir ui/designui.html).
 class C {
   static const bg = Color(0xFFF4F5F7);
   static const surface = Color(0xFFFFFFFF);

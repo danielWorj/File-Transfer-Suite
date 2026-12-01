@@ -47,7 +47,7 @@ class DeviceStorage {
   }
 
   /// Demande l'accès complet. Sur Android 11+, ouvre l'écran système
-  /// « Accès à tous les fichiers » pour FTS.
+  /// « Accès à tous les fichiers » pour SenIci.
   static Future<bool> requestFullAccess() async {
     if (!Platform.isAndroid) return true;
     if (_sdk >= 30) {
@@ -79,13 +79,13 @@ class DeviceStorage {
 
   // ----------------------------------------------------------- Téléchargements
 
-  /// Dossier visible par l'utilisateur : Téléchargements/FTS.
+  /// Dossier visible par l'utilisateur : Téléchargements/SenIci.
   static Future<Directory> downloadDir() async {
     if (Platform.isAndroid) {
       if (_sdk > 0 && _sdk < 29 && !await Permission.storage.isGranted) {
         await Permission.storage.request();
       }
-      final d = Directory('$internalRoot/Download/FTS');
+      final d = Directory('$internalRoot/Download/SenIci');
       try {
         await d.create(recursive: true);
         // Test d'écriture : sur certains appareils le dossier public est refusé.
@@ -95,12 +95,12 @@ class DeviceStorage {
         return d;
       } catch (_) {
         final ext = await getExternalStorageDirectory();
-        final fb = Directory('${(ext ?? await getApplicationDocumentsDirectory()).path}/FTS');
+        final fb = Directory('${(ext ?? await getApplicationDocumentsDirectory()).path}/SenIci');
         await fb.create(recursive: true);
         return fb;
       }
     }
-    final d = Directory('${(await getApplicationDocumentsDirectory()).path}/FTS');
+    final d = Directory('${(await getApplicationDocumentsDirectory()).path}/SenIci');
     await d.create(recursive: true);
     return d;
   }
@@ -126,7 +126,7 @@ class DeviceStorage {
     return d;
   }
 
-  /// « Téléchargements/FTS » pour l'affichage.
+  /// « Téléchargements/SenIci » pour l'affichage.
   static String prettyPath(String path) => path
       .replaceFirst('$internalRoot/Download', 'Téléchargements')
       .replaceFirst(internalRoot, 'Mémoire interne');

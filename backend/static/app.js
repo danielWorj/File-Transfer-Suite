@@ -1,4 +1,4 @@
-/* FTS — page web ouverte par le QR code.
+/* SenIci — page web ouverte par le QR code.
  * - Récupère le token dans ?token=, puis le garde pour la session de l'onglet.
  * - Recevoir : fichiers envoyés par le PC, aperçu, téléchargement, « Tout télécharger » (ZIP).
  * - Envoyer : sélection multiple, envoi un par un avec progression.
@@ -131,14 +131,29 @@
       const data = await res.json();
       $('conn-label').textContent = data.host || 'Connecté';
     } catch (_) {
-      showGate('Ordinateur injoignable', "Impossible de joindre le PC. Vérifiez que FTS est ouvert sur l'ordinateur et que ce téléphone est sur le même WiFi.");
+      showGate('Ordinateur injoignable', "Impossible de joindre le PC. Vérifiez que SenIci est ouvert sur l'ordinateur et que ce téléphone est sur le même WiFi.");
       return;
     }
 
     $('gate').hidden = true; $('app').hidden = false;
+    showApkBanner();
     bindUi();
     await refresh();
     connectSocket();
+  }
+
+  // Bandeau « Télécharger l'application » : Android uniquement, si l'APK est fourni par le PC.
+  async function showApkBanner() {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    try {
+      const r = await fetch('/api/apk');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.available) return;
+      $('apk-sub').textContent = `Android · ${fmtSize(d.size)}`;
+      $('appbar').hidden = false;
+      $('apk-dl').addEventListener('click', () => toast("Téléchargement lancé. Ouvrez le fichier pour installer SenIci."));
+    } catch (_) {}
   }
 
   async function refresh() {

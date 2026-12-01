@@ -24,7 +24,7 @@
         tools:ignore="ScopedStorage" />
 
     <application
-        android:label="FTS"
+        android:label="SenIci"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"

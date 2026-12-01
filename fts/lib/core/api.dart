@@ -1,4 +1,4 @@
-/// Client réseau du serveur FTS (Flask + Socket.IO) qui tourne sur le PC.
+/// Client réseau du serveur SenIci (Flask + Socket.IO) qui tourne sur le PC.
 library;
 
 import 'dart:async';
@@ -92,14 +92,14 @@ class FtsApi {
     if (!raw.contains('://')) raw = 'http://$raw';
     final uri = Uri.tryParse(raw);
     if (uri == null || uri.host.isEmpty) {
-      throw ApiException("Ce QR code n'est pas un code FTS.");
+      throw ApiException("Ce QR code n'est pas un code SenIci.");
     }
     final origin = '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ':8443'}';
     var tk = uri.queryParameters['token'] ?? '';
 
     final ping = await _guard(() => _dio.get('$origin/api/ping'));
     if (ping.statusCode != 200) {
-      throw ApiException("Aucun serveur FTS à cette adresse.");
+      throw ApiException("Aucun serveur SenIci à cette adresse.");
     }
 
     if (tk.isEmpty) {
@@ -247,7 +247,7 @@ class FtsApi {
       if (e.type == DioExceptionType.cancel) throw ApiException('Annulé.');
       if (e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.connectionError) {
         throw ApiException(
-          'PC injoignable. Vérifiez que FTS est ouvert sur l\'ordinateur et que les deux appareils sont sur le même WiFi.',
+          'PC injoignable. Vérifiez que SenIci est ouvert sur l\'ordinateur et que les deux appareils sont sur le même WiFi.',
         );
       }
       throw ApiException('Erreur réseau : ${e.message ?? e.type.name}');

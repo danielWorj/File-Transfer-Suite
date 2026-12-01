@@ -45,7 +45,7 @@ Future<Directory> downloadDir() async {
     base = await getDownloadsDirectory();
   } catch (_) {}
   base ??= Directory('${Platform.environment['USERPROFILE']}\\Downloads');
-  final d = Directory('${base.path}\\FTS');
+  final d = Directory('${base.path}\\SenIci');
   await d.create(recursive: true);
   return d;
 }
@@ -64,7 +64,7 @@ Future<String> _unique(Directory dir, String name) async {
   }
 }
 
-/// Enregistre le fichier dans Téléchargements\FTS. Retourne le chemin.
+/// Enregistre le fichier dans Téléchargements\SenIci. Retourne le chemin.
 Future<String> saveFile(DesktopApi api, TransferFile f, void Function(double) onProgress) async {
   final dir = await downloadDir();
   final path = await _unique(dir, f.name);

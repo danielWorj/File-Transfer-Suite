@@ -63,7 +63,7 @@ class ReceivedScreen extends StatelessWidget {
                     const Row(children: [
                       Icon(Icons.folder_outlined, size: 15, color: C.muted),
                       SizedBox(width: 6),
-                      Text('Enregistrés dans Téléchargements/FTS', style: T.sub),
+                      Text('Enregistrés dans Téléchargements/SenIci', style: T.sub),
                     ]),
                   ],
                 ]),

@@ -80,7 +80,7 @@ class _QrCard extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: 16),
-            const Text('Scannez avec l\'application FTS', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text('Scannez avec l\'application SenIci', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             const Text('ou avec l\'appareil photo pour ouvrir la version web',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: C.muted)),
