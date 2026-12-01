@@ -1,0 +1,113 @@
+Description détaillée des fichiers
+1. Point d'Entrée et Configuration Globale
+lib/main.dart
+Rôle : Initialisation et configuration de l'application.
+
+Fonctionnalités clés :
+
+Configure l'adresse réseau du backend Flask (backendUrl).
+
+Instancie les couches d'accès aux données (TransferRepository) et de logique métier (TransferController).
+
+Définit le thème global (ThemeData) en appliquant Material 3 et en injectant les couleurs et typographies officielles de la charte graphique (couleurs #14224F, #2F5DD0, polices Inter et Sora).
+
+Supprime les effets d'ombres lourds par défaut pour correspondre à l'esthétique épurée du Web.
+
+pubspec.yaml
+Rôle : Gestion des dépendances et déclaration des ressources.
+
+Packages requis :
+
+dio : Pour la communication HTTP (téléchargements et téléversements de fichiers).
+
+socket_io_client : Pour écouter les notifications en temps réel émises par Flask-SocketIO.
+
+file_picker : Pour ouvrir l'explorateur ou la galerie native du téléphone lors de la sélection de documents à envoyer.
+
+path_provider : Pour manipuler les répertoires de stockage locaux du téléphone.
+
+Ressources : Déclaration obligatoire des polices personnalisées Sora et Inter.
+
+2. Couches Métier et Données (Logique & API)
+lib/repositories/transfer_repository.dart
+Rôle : Gestion brute des requêtes réseau (Data Layer).
+
+Fonctionnalités clés :
+
+Effectue les requêtes d'authentification et d'appairage à l'aide du jeton de session (token).
+
+Interroge les endpoints REST pour lister les fichiers disponibles sur le serveur.
+
+Gère le téléchargement de fichiers (GET /api/files/<id>).
+
+Gère l'envoi de fichiers locaux vers le PC via des requêtes Multipart (FormData) sur l'endpoint POST /api/upload, en incluant le sens du transfert (mobile-to-pc) et un callback de progression.
+
+lib/controllers/transfer_controller.dart
+Rôle : Gestionnaire d'état de l'application (State Management via ChangeNotifier).
+
+Fonctionnalités clés :
+
+Sert de pont entre l'interface utilisateur (UI) et le Repository.
+
+Maintient l'état en temps réel : liste des fichiers, erreurs réseau, état des téléchargements (activeDownloads) et téléversements en cours (isUploading).
+
+Calcule et distribue les pourcentages de progression de manière réactive pour mettre à jour les jauges visuelles à l'écran grâce à notifyListeners().
+
+Écoute le canal WebSocket (Socket.IO) pour rafraîchir instantanément la liste globale dès qu'un fichier est ajouté ou supprimé sur l'écosystème.
+
+3. Couche Visuelle (Interface Utilisateur)
+lib/views/main_layout_view.dart
+Rôle : Conteneur principal et gestionnaire de la navigation de l'application (Shell Layout).
+
+Fonctionnalités clés :
+
+Implémente une BottomNavigationBar fixe à 4 onglets : Accueil, Réception, Envoi et Historique.
+
+Utilise un IndexedStack pour basculer d'une vue à l'autre sans perdre l'état interne des pages ou couper un téléchargement graphique.
+
+Intègre un bouton d'action flottant (FloatingActionButton) stylisé en bleu interactif. Ce bouton a pour rôle exclusif de forcer le changement d'état de l'index (_currentIndex = 2) afin de rediriger l'utilisateur vers la vue d'Envoi depuis n'importe quel endroit de l'application.
+
+lib/views/accueil_view.dart
+Rôle : Tableau de bord de l'utilisateur.
+
+Fonctionnalités clés :
+
+Affiche l'état de l'appareil (ex: statut d'appairage réussi avec le PC).
+
+Propose des boutons d'actions rapides et ergonomiques (comme un raccourci direct pour basculer sur la page de réception).
+
+lib/views/reception_view.dart
+Rôle : Gestion de la réception et des flux descendants (PC vers Mobile).
+
+Fonctionnalités clés :
+
+Affiche un état vide personnalisé (Empty State) si aucun fichier n'est disponible.
+
+Présente une liste de cartes adaptatives aux coins arrondis (styles pastels verts pour le flux descendant, bleus pour le flux ascendant).
+
+Intègre un bouton de téléchargement avec un spinner de chargement et une barre de progression linéaire (LinearProgressIndicator) synchronisée au millième près avec le contrôleur lors de la réception active d'un fichier.
+
+lib/views/envoi_view.dart
+Rôle : Zone d'action de téléversement (Mobile vers PC).
+
+Fonctionnalités clés :
+
+Simule visuellement la zone de dépôt (dropzone) du site web d'origine.
+
+Exécute le plugin file_picker lors du clic sur le bouton "Parcourir".
+
+Bascule dynamiquement l'affichage en mode "Chargement" lorsqu'un transfert est actif, en affichant le nom du fichier ciblé, une jauge de progression et le pourcentage textuel en temps réel.
+
+lib/views/historique_view.dart
+Rôle : Traçabilité et journal des transferts.
+
+Fonctionnalités clés :
+
+Affiche un bandeau horizontal contenant des statistiques clés (Nombre total de fichiers transférés, espace partagé).
+
+Affiche un historique complet trié sous forme de liste fluide, indiquant la direction du transfert par des icônes de flèches (Montante/Descendante), la taille convertie en KB/MB ainsi que le nom du document.
+
+💡 Principes de design respectés
+Isolation des styles : Toutes les vues partagent la classe utilitaire interne FtsStyles (embarquée dans le layout principal) pour assurer une uniformité absolue des couleurs de bordures (#E2E8F0), de fond de page (#F8FAFC), et de texte (#14224F).
+
+Robustesse de la progression : L'usage combiné de ListenableBuilder et d'un état découplé empêche l'interface utilisateur de reconstruire l'intégralité de l'arbre de widgets à chaque mise à jour du pourcentage, évitant ainsi les clignotements d'écran et optimisant les performances de la batterie.

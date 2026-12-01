@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTS — Design UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   FTS — Proposition de design (Bureau · Mobile Android · Web QR)
+   Principes : surfaces blanches, bordures fines, un seul accent bleu,
+   aucun dégradé, rayons faibles (4–6 px), typographie Inter.
+   ===================================================================== */
+:root{
+  --bg:#F4F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#F8F9FB;
+  --border:#E2E5EA;
+  --border-strong:#C9CED6;
+  --ink:#151B2C;
+  --ink-2:#3B4357;
+  --muted:#6B7385;
+  --navy:#14224F;
+  --primary:#2F5DD0;
+  --primary-hover:#2650B8;
+  --primary-soft:#EEF2FC;
+  --success:#1E8E5A;
+  --success-soft:#E8F5EE;
+  --danger:#C0392B;
+  --danger-soft:#FBEDEB;
+  --warning:#A9740F;
+  --r-sm:4px;
+  --r:6px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.i.sm{width:15px;height:15px}
+svg.i.lg{width:22px;height:22px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- En-tête de la maquette ---------- */
+.doc-head{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.doc-head .in{max-width:1320px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.logo{width:28px;height:28px;border-radius:var(--r-sm);background:var(--navy);color:#fff;display:grid;place-items:center}
+.logo svg{width:16px;height:16px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:2px;margin-left:auto;border:1px solid var(--border);border-radius:var(--r);padding:3px;background:var(--surface-2)}
+.tabs button{padding:6px 14px;border-radius:var(--r-sm);font-weight:500;color:var(--muted);font-size:13px}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--border)}
+main{max-width:1320px;margin:0 auto;padding:32px 24px 80px;display:flex;flex-direction:column}
+.panel{display:block;padding-bottom:56px;margin-bottom:48px;border-bottom:1px solid var(--border);scroll-margin-top:80px}
+#desk{order:1}#mob{order:2}#web{order:3}#sys{order:4;border:0}
+/* Historique / scan */
+.day{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px 6px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.dir-ico{width:26px;height:26px;border-radius:var(--r-sm);display:grid;place-items:center;border:1px solid var(--border);color:var(--ink-2);flex:none}
+.scan{flex:1;background:#0E121B;color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 24px;gap:18px;position:relative}
+.scan .frame{width:230px;height:230px;margin-top:40px;position:relative;background:rgba(255,255,255,.04)}
+.scan .frame i{position:absolute;width:34px;height:34px;border:3px solid #fff}
+.scan .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+.scan .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.scan .frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+.scan .frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.scan .frame .line{position:absolute;left:12px;right:12px;top:48%;height:2px;background:var(--primary)}
+.scan p{text-align:center;font-size:13px;opacity:.75;max-width:240px}
+.scan .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 20px}
+.empty .ico{width:56px;height:56px;border-radius:var(--r);border:1px solid var(--border);display:grid;place-items:center;color:var(--ink-2);background:var(--surface)}
+.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;color:var(--ink-2)}
+.steps li::before{content:counter(s);width:20px;height:20px;border-radius:50%;border:1px solid var(--border-strong);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;color:var(--ink)}
+.sec-title{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.sec-sub{color:var(--muted);margin:4px 0 24px;max-width:760px}
+.label-screen{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+
+/* ---------- Composants de base ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r);font-weight:600;font-size:13px;border:1px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--surface);border-color:var(--border-strong);color:var(--ink)}
+.btn-secondary:hover{background:var(--surface-2)}
+.btn-ghost{color:var(--ink-2)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-danger{background:var(--surface);border-color:var(--border-strong);color:var(--danger)}
+.btn-sm{height:30px;padding:0 10px;font-size:12px}
+.btn-lg{height:44px;padding:0 18px;font-size:14px}
+.btn-block{width:100%}
+.icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--r);color:var(--ink-2)}
+.icon-btn:hover{background:var(--surface-2)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:var(--r-sm);font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--ink-2);background:var(--surface)}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{color:var(--success);background:var(--success-soft);border-color:transparent}
+.badge.err{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+.badge.info{color:var(--primary);background:var(--primary-soft);border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.card-h h3{font-size:14px;font-weight:600}
+.card-h .sp{flex:1}
+.card-b{padding:16px}
+.input{height:36px;border:1px solid var(--border-strong);border-radius:var(--r);padding:0 12px;font:inherit;background:var(--surface);color:var(--ink);width:100%}
+.search{position:relative}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search .input{padding-left:34px}
+.progress{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--primary)}
+.check{width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:3px;display:grid;place-items:center;flex:none;background:var(--surface)}
+.check.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.check svg{width:11px;height:11px;stroke-width:3}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px}
+
+/* Ligne de fichier */
+.file{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.file:last-child{border-bottom:0}
+.file:hover{background:var(--surface-2)}
+.file.sel{background:var(--primary-soft)}
+.ftype{width:36px;height:36px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);flex:none;position:relative}
+.ftype b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:600 9px/1 var(--mono);background:var(--surface);border:1px solid var(--border);padding:2px 3px;border-radius:2px;color:var(--ink-2)}
+.ftype.img{background:#E9EDF3 center/cover}
+.fmeta{flex:1;min-width:0}
+.fname{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.dir{display:inline-flex;align-items:center;gap:3px}
+.factions{display:flex;gap:2px;color:var(--muted)}
+
+/* Barre de sélection */
+.selbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--navy);color:#fff;font-size:13px}
+.selbar .sp{flex:1}
+.selbar .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.selbar .btn-primary{background:#fff;color:var(--navy)}
+
+/* QR */
+.qr{display:grid;grid-template-columns:repeat(25,1fr);width:100%;aspect-ratio:1;background:#fff}
+.qr i{background:#fff}.qr i.b{background:var(--ink)}
+
+/* =====================================================================
+   SYSTÈME
+   ===================================================================== */
+.sys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sw div{height:48px}
+.sw p{padding:6px 8px;font-size:12px;font-weight:500}
+.sw p span{display:block;font:400 11px var(--mono);color:var(--muted)}
+.type-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.type-row:last-child{border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:14px}
+.rules li{margin:0 0 8px 18px;color:var(--ink-2)}
+
+/* =====================================================================
+   BUREAU (fenêtre Windows)
+   ===================================================================== */
+.win{background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(20,34,79,.08);margin-bottom:36px}
+.win-bar{height:34px;display:flex;align-items:center;padding-left:12px;border-bottom:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--muted);gap:8px}
+.win-bar .logo{width:18px;height:18px}.win-bar .logo svg{width:11px;height:11px}
+.win-bar .ctrl{margin-left:auto;display:flex}
+.win-bar .ctrl span{width:44px;height:34px;display:grid;place-items:center;color:var(--ink-2)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:640px}
+.side{border-right:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;padding:16px 12px}
+.side .brand{padding:4px 8px 18px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-weight:500;margin-bottom:2px}
+.nav a:hover{background:#EEF0F3}
+.nav a.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--border)}
+.nav a.on svg{color:var(--primary)}
+.nav a .count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+.side-foot{margin-top:auto;border-top:1px solid var(--border);padding:14px 8px 0;font-size:12px}
+.side-foot .row{justify-content:space-between;margin-bottom:6px}
+.content{display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.topbar .sp{flex:1}
+.page{padding:24px;display:grid;gap:20px;background:var(--bg);flex:1}
+.g-home{grid-template-columns:340px 1fr}
+.qr-card .card-b{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.qr-box{width:200px;padding:10px;border:1px solid var(--border);border-radius:var(--r)}
+.url{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--border);border-radius:var(--r);padding:6px 6px 6px 10px;background:var(--surface-2)}
+.url span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.device{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.device .ico{width:40px;height:40px;border:1px solid var(--border);border-radius:var(--r);display:grid;place-items:center;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.stats div{padding:14px 16px;border-right:1px solid var(--border)}
+.stats div:last-child{border:0}
+.stats b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.stats span{font-size:12px;color:var(--muted)}
+.drop{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--surface)}
+.drop .ico{width:44px;height:44px;border-radius:var(--r);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.drop h4{font-size:14px;font-weight:600}
+.uploading{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border)}
+.uploading .fmeta .progress{margin-top:6px}
+.g-files{grid-template-columns:1fr 360px;padding:0;gap:0}
+.files-main{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--border);background:var(--surface)}
+.toolbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden}
+.seg button{height:30px;padding:0 12px;font-size:12px;font-weight:500;color:var(--ink-2);border-right:1px solid var(--border-strong)}
+.seg button:last-child{border:0}
+.seg button.on{background:var(--surface-2);color:var(--ink);font-weight:600}
+.thead{display:grid;grid-template-columns:28px 1fr 110px 90px 120px 76px;gap:12px;padding:8px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface-2)}
+.trow{display:grid;grid-template-columns:28px 1fr 110px 90px 120px 76px;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.trow:hover{background:var(--surface-2)}
+.trow.sel{background:var(--primary-soft)}
+.trow .n{display:flex;align-items:center;gap:10px;min-width:0}
+.trow .n .ftype{width:30px;height:30px}
+.trow .n .ftype b{display:none}
+.trow .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.preview{background:var(--surface);display:flex;flex-direction:column}
+.pv-media{margin:16px;border:1px solid var(--border);border-radius:var(--r);aspect-ratio:4/3;background:#DDE2EA;overflow:hidden}
+.pv-media svg.scene{width:100%;height:100%;display:block}
+.pv-info{padding:0 16px}
+.pv-info h4{font-size:14px;font-weight:600;word-break:break-all}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;font-size:12px;margin:14px 0}
+.kv dt{color:var(--muted)}
+.pv-actions{margin-top:auto;padding:16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.pv-actions .btn{flex:1}
+
+/* =====================================================================
+   TÉLÉPHONES
+   ===================================================================== */
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone-wrap{width:340px}
+.phone-wrap p.desc{font-size:12.5px;color:var(--muted);margin-top:12px;max-width:340px}
+.phone{width:340px;height:700px;border:8px solid #1C2130;border-radius:34px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 12px 32px rgba(20,34,79,.10)}
+.sbar{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:600;flex:none}
+.sbar .r{display:flex;gap:5px;align-items:center}
+.sbar svg{width:13px;height:13px}
+.m-top{display:flex;align-items:center;gap:10px;padding:8px 16px 12px;flex:none}
+.m-top h2{font-size:19px;font-weight:700;letter-spacing:-.015em;flex:1}
+.m-body{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.m-scroll{flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.m-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);background:var(--surface);flex:none;height:62px}
+.m-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none}
+.m-nav a.on{color:var(--primary)}
+.m-nav a.on span{font-weight:600}
+.gesture{height:16px;display:grid;place-items:center;background:var(--surface);flex:none}
+.gesture i{width:96px;height:4px;border-radius:2px;background:#1C2130;opacity:.35}
+.conn{display:flex;align-items:center;gap:12px;padding:14px}
+.conn .ico{width:38px;height:38px;border-radius:var(--r);background:var(--success-soft);color:var(--success);display:grid;place-items:center}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .card{padding:14px;display:flex;flex-direction:column;gap:10px}
+.quick .card .ico{width:34px;height:34px;border-radius:var(--r);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.quick .card b{font-size:13px}
+.quick .card span{font-size:12px;color:var(--muted);margin-top:-8px}
+.m-list .file{padding:10px 12px}
+.m-head-row{display:flex;align-items:center;justify-content:space-between}
+.m-head-row h5{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.m-actionbar{padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;flex:none}
+.m-actionbar .btn{flex:1}
+.crumbs{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);padding:0 16px 10px;white-space:nowrap;overflow:hidden;flex:none}
+.crumbs b{color:var(--ink);font-weight:600}
+.storage{display:flex;gap:8px;padding:0 16px 12px;flex:none}
+.storage .chip{height:28px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-sm);font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;background:var(--surface)}
+.storage .chip.on{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.folder .ftype{color:var(--primary);background:var(--primary-soft);border-color:transparent}
+.perm{flex:1;display:flex;flex-direction:column;padding:28px 24px;gap:18px}
+.perm .ico{width:52px;height:52px;border-radius:var(--r);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.perm h3{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.perm ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.perm li{display:flex;gap:10px;font-size:13px;color:var(--ink-2)}
+.perm li svg{color:var(--success);margin-top:1px}
+.perm .note{font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:14px}
+.viewer{flex:1;background:#0E121B;color:#fff;display:flex;flex-direction:column}
+.viewer .vtop{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px}
+.viewer .vtop .icon-btn{color:#fff}
+.viewer .vtop .icon-btn:hover{background:rgba(255,255,255,.08)}
+.viewer .vtop div{flex:1;min-width:0}
+.viewer .vtop b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer .vtop span{font-size:11px;opacity:.6}
+.viewer .stage{flex:1;display:grid;place-items:center;padding:8px}
+.pdf-page{width:240px;background:#fff;color:var(--ink);padding:20px 18px;border-radius:2px;font-size:7px;line-height:1.6}
+.pdf-page h6{font-size:11px;margin-bottom:8px}
+.pdf-page p{height:5px;background:#E4E7EC;margin:5px 0;border-radius:1px}
+.viewer .vbot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px}
+.viewer .vbot .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* =====================================================================
+   WEB (page ouverte via QR)
+   ===================================================================== */
+.w-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface);flex:none}
+.w-head .brand{font-size:14px}
+.w-head .badge{margin-left:auto}
+.w-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);background:var(--surface);flex:none}
+.w-tabs button{height:44px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;display:flex;gap:8px;align-items:center;justify-content:center}
+.w-tabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+.w-tabs .n{font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:3px;padding:0 5px;color:var(--ink-2)}
+.sheet-back{position:absolute;inset:0;background:rgba(14,18,27,.45);display:flex;align-items:flex-end}
+.sheet{background:var(--surface);width:100%;border-radius:12px 12px 0 0;padding:8px 0 0;max-height:86%;display:flex;flex-direction:column}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:0 auto 8px}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:4px 16px 12px;border-bottom:1px solid var(--border)}
+.sheet .sh div{flex:1;min-width:0}
+.sheet .sh b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .sh span{font-size:12px;color:var(--muted)}
+.sheet .media{margin:14px 16px;border:1px solid var(--border);border-radius:var(--r);aspect-ratio:16/10;background:#0E121B;display:grid;place-items:center;position:relative;overflow:hidden}
+.sheet .media .play{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--ink)}
+.sheet .media .bar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:8px;color:#fff;font:500 11px var(--mono)}
+.sheet .media .bar .progress{flex:1;background:rgba(255,255,255,.25)}
+.sheet .media .bar .progress i{background:#fff}
+.sheet .foot{display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--border)}
+.sheet .foot .btn{flex:1}
+.web-wide{border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:var(--bg);box-shadow:0 12px 32px rgba(20,34,79,.08);flex:1;min-width:620px}
+.browser-bar{height:38px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.browser-bar .dots{display:flex;gap:6px}.browser-bar .dots i{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+.browser-bar .addr{flex:1;height:24px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);display:flex;align-items:center;gap:6px;padding:0 8px;font:12px var(--mono);color:var(--muted)}
+.ww-head{display:flex;align-items:center;gap:14px;padding:0 24px;height:56px;background:var(--surface);border-bottom:1px solid var(--border)}
+.ww-head .sp{flex:1}
+.ww-body{max-width:860px;margin:0 auto;padding:24px;display:grid;gap:16px}
+.ww-grid{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  .g-home,.g-files,.ww-grid{grid-template-columns:1fr}
+  .thead,.trow{grid-template-columns:28px 1fr 76px}
+  .thead>:nth-child(3),.thead>:nth-child(4),.thead>:nth-child(5),.trow>:nth-child(3),.trow>:nth-child(4),.trow>:nth-child(5){display:none}
+  .web-wide{min-width:0}
+  .tabs{margin-left:0}
+}
+@media (max-width:420px){
+  main{padding:20px 16px 60px}
+  .phone-wrap,.phone{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Icônes ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 8h13l-4-4M20 16H7l4 4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="1"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M10 3v2h2v2h-2v2h2v2h-2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-sd" viewBox="0 0 24 24"><path d="M7 3h9l3 3v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v4M13 3v4"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="11" height="6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-7M14 20v-11M19 20V4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <!-- Illustration neutre pour les aperçus d'image -->
+    <symbol id="scene" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#C9D3E2"/><circle cx="118" cy="34" r="12" fill="#EEF2F8"/><path d="M0 92l38-34 30 24 26-20 66 42v16H0z" fill="#8C9BB4"/><path d="M0 104l50-26 40 18 30-12 40 20v16H0z" fill="#5F6F8C"/></symbol>
+  </defs>
+</svg>
+
+<header class="doc-head">
+  <div class="in">
+    <div class="brand"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><div>FTS — File Transfer Suite<small>Proposition de design · Bureau, Android, Web</small></div></div>
+    <nav class="tabs">
+      <button data-t="desk" aria-selected="true">Écrans PC</button>
+      <button data-t="mob" aria-selected="false">Écrans mobile</button>
+      <button data-t="web" aria-selected="false">Page web (QR)</button>
+      <button data-t="sys" aria-selected="false">Charte</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================================================================
+     SYSTÈME DE DESIGN
+     =================================================================== -->
+<section class="panel on" id="sys">
+  <h2 class="sec-title">Système de design</h2>
+  <p class="sec-sub">Une base commune aux trois applications : fonds neutres, bordures fines, un seul accent bleu réservé aux actions. Les couleurs d'état n'apparaissent que pour signaler un état (connecté, erreur).</p>
+
+  <div class="sys-grid">
+    <div class="card">
+      <div class="card-h"><h3>Couleurs</h3></div>
+      <div class="card-b">
+        <div class="swatches">
+          <div class="sw"><div style="background:#14224F"></div><p>Marine<span>#14224F</span></p></div>
+          <div class="sw"><div style="background:#2F5DD0"></div><p>Action<span>#2F5DD0</span></p></div>
+          <div class="sw"><div style="background:#EEF2FC"></div><p>Action pâle<span>#EEF2FC</span></p></div>
+          <div class="sw"><div style="background:#151B2C"></div><p>Texte<span>#151B2C</span></p></div>
+          <div class="sw"><div style="background:#6B7385"></div><p>Secondaire<span>#6B7385</span></p></div>
+          <div class="sw"><div style="background:#E2E5EA"></div><p>Bordure<span>#E2E5EA</span></p></div>
+          <div class="sw"><div style="background:#F4F5F7"></div><p>Fond<span>#F4F5F7</span></p></div>
+          <div class="sw"><div style="background:#FFFFFF"></div><p>Surface<span>#FFFFFF</span></p></div>
+          <div class="sw"><div style="background:#1E8E5A"></div><p>Succès<span>#1E8E5A</span></p></div>
+          <div class="sw"><div style="background:#C0392B"></div><p>Erreur<span>#C0392B</span></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Typographie — Inter</h3></div>
+      <div class="card-b">
+        <div class="type-row"><span style="font-size:24px;font-weight:700;letter-spacing:-.02em">Fichiers reçus</span><span class="mono muted">24 / 700</span></div>
+        <div class="type-row"><span style="font-size:17px;font-weight:650">Titre de page</span><span class="mono muted">17 / 650</span></div>
+        <div class="type-row"><span style="font-size:14px;font-weight:600">Titre de carte</span><span class="mono muted">14 / 600</span></div>
+        <div class="type-row"><span>Texte courant de l'interface</span><span class="mono muted">14 / 400</span></div>
+        <div class="type-row"><span class="muted" style="font-size:12px">Métadonnées · 2,4 Mo · il y a 2 min</span><span class="mono muted">12 / 400</span></div>
+        <div class="type-row"><span class="mono">192.168.1.20:8443</span><span class="mono muted">Mono 12</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Boutons et états</h3></div>
+      <div class="card-b stack">
+        <div class="row">
+          <button class="btn btn-primary"><svg class="i sm"><use href="#i-download"/></svg>Tout télécharger</button>
+          <button class="btn btn-secondary">Annuler</button>
+          <button class="btn btn-ghost">Plus tard</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-danger btn-sm"><svg class="i sm"><use href="#i-trash"/></svg>Supprimer</button>
+          <button class="btn btn-secondary btn-sm"><svg class="i sm"><use href="#i-eye"/></svg>Aperçu</button>
+          <button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button>
+        </div>
+        <div class="row">
+          <span class="badge ok"><span class="dot"></span>Connecté</span>
+          <span class="badge err"><span class="dot"></span>Déconnecté</span>
+          <span class="badge info">PC → Mobile</span>
+          <span class="badge">3 fichiers</span>
+        </div>
+        <div class="search"><svg class="i sm"><use href="#i-search"/></svg><input class="input" placeholder="Rechercher un fichier"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Élément de fichier</h3><span class="sp"></span><span class="muted" style="font-size:12px">Type affiché en étiquette, pas en couleur</span></div>
+      <div>
+        <div class="file"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>PDF</b></span><div class="fmeta"><div class="fname">Rapport_trimestriel_T3.pdf</div><div class="fsub">2,4 Mo · <span class="dir"><svg class="i sm"><use href="#i-phone"/></svg>Mobile → PC</span></div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-eye"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+        <div class="file"><span class="check"></span><span class="ftype img"><svg class="i scene" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub">4,1 Mo · <span class="dir"><svg class="i sm"><use href="#i-monitor"/></svg>PC → Mobile</span></div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-eye"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+        <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Presentation_client.mp4</span><span class="mono muted">64 %</span></div><div class="progress"><i style="width:64%"></i></div><div class="fsub" style="margin-top:4px">118 Mo sur 184 Mo · 12,3 Mo/s</div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Règles</h3></div>
+      <div class="card-b">
+        <ul class="rules">
+          <li>Aucun dégradé ; ombres réservées aux fenêtres et aux panneaux flottants.</li>
+          <li>Rayon 6 px pour les boutons et cartes, 4 px pour les petits éléments.</li>
+          <li>Un seul bouton principal (bleu) par écran : l'action attendue.</li>
+          <li>Le type de fichier s'indique par une icône et une étiquette (PDF, JPG), jamais par une couleur.</li>
+          <li>Cibles tactiles de 44 px minimum sur mobile.</li>
+          <li>Les états (connecté, erreur) utilisent toujours une pastille et un libellé.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     BUREAU
+     =================================================================== -->
+<section class="panel" id="desk">
+  <h2 class="sec-title">Application de bureau (Windows, Flutter)</h2>
+  <p class="sec-sub">Une vraie fenêtre, sans console. Le serveur Python tourne en arrière-plan, géré par l'application. Navigation latérale fixe, état du serveur toujours visible en bas.</p>
+
+  <p class="label-screen">Écran 1 — Accueil et connexion</p>
+  <div class="win">
+    <div class="win-bar"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span>FTS — File Transfer Suite<div class="ctrl"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><div>FTS<small>Transfert local</small></div></div>
+        <nav class="nav">
+          <a class="on" href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Fichiers<span class="count">12</span></a>
+          <a href="#"><svg class="i"><use href="#i-upload"/></svg>Envoyer</a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg>Historique</a>
+        </nav>
+        <div class="side-foot">
+          <div class="row"><span class="muted">Serveur</span><span class="badge ok"><span class="dot"></span>Actif</span></div>
+          <div class="row"><span class="muted">Adresse</span><span class="mono">192.168.1.20</span></div>
+          <div class="row"><span class="muted">Réseau</span><span>Maison_5G</span></div>
+          <a href="#" class="nav" style="display:block;margin-top:8px"><span style="display:flex;gap:10px;align-items:center;padding:8px 2px;color:var(--ink-2)"><svg class="i"><use href="#i-settings"/></svg>Paramètres</span></a>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="topbar"><h1>Accueil</h1><span class="sp"></span><button class="btn btn-secondary btn-sm"><svg class="i sm"><use href="#i-refresh"/></svg>Nouveau code</button></div>
+        <div class="page g-home">
+          <div class="card qr-card">
+            <div class="card-h"><h3>Connecter un téléphone</h3></div>
+            <div class="card-b">
+              <div class="qr-box"><div class="qr" data-qr></div></div>
+              <div><b>Scannez avec l'application FTS</b><div class="muted" style="font-size:13px">ou avec l'appareil photo pour ouvrir la version web</div></div>
+              <div class="url"><span class="mono">http://192.168.1.20:8443/app?t=k3Fq…</span><button class="icon-btn"><svg class="i sm"><use href="#i-copy"/></svg></button></div>
+              <div class="muted" style="font-size:12px">Code valable 8 min · le téléphone doit être sur le même WiFi</div>
+            </div>
+          </div>
+          <div class="stack" style="gap:20px">
+            <div class="card">
+              <div class="device">
+                <span class="ico"><svg class="i lg"><use href="#i-phone"/></svg></span>
+                <div style="flex:1"><b>Samsung Galaxy A54</b><div class="muted" style="font-size:12px">Connecté depuis 14:02 · application Android</div></div>
+                <span class="badge ok"><span class="dot"></span>Connecté</span>
+                <button class="btn btn-secondary btn-sm">Déconnecter</button>
+              </div>
+              <div class="stats">
+                <div><b>12</b><span>Fichiers dans la session</span></div>
+                <div><b>348 Mo</b><span>Volume transféré</span></div>
+                <div><b>5</b><span>Envoyés vers le mobile</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h3>Envoyer vers le téléphone</h3></div>
+              <div class="card-b">
+                <div class="drop">
+                  <span class="ico"><svg class="i lg"><use href="#i-upload"/></svg></span>
+                  <h4>Glissez vos fichiers ou dossiers ici</h4>
+                  <span class="muted" style="font-size:13px">Plusieurs fichiers à la fois, sans limite de taille</span>
+                  <button class="btn btn-primary" style="margin-top:6px">Choisir des fichiers</button>
+                </div>
+              </div>
+              <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Presentation_client.mp4</span><span class="mono muted">64 %</span></div><div class="progress"><i style="width:64%"></i></div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+              <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Contrat_v2.docx</span><span class="mono muted">En attente</span></div><div class="progress"><i style="width:0"></i></div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label-screen">Écran 2 — Fichiers, sélection multiple et aperçu</p>
+  <div class="win">
+    <div class="win-bar"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span>FTS — File Transfer Suite<div class="ctrl"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><div>FTS<small>Transfert local</small></div></div>
+        <nav class="nav">
+          <a href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+          <a class="on" href="#"><svg class="i"><use href="#i-inbox"/></svg>Fichiers<span class="count">12</span></a>
+          <a href="#"><svg class="i"><use href="#i-upload"/></svg>Envoyer</a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg>Historique</a>
+        </nav>
+        <div class="side-foot">
+          <div class="row"><span class="muted">Serveur</span><span class="badge ok"><span class="dot"></span>Actif</span></div>
+          <div class="row"><span class="muted">Appareil</span><span>Galaxy A54</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="topbar"><h1>Fichiers</h1><span class="sp"></span>
+          <div class="search" style="width:240px"><svg class="i sm"><use href="#i-search"/></svg><input class="input" placeholder="Rechercher"></div>
+          <button class="btn btn-primary"><svg class="i sm"><use href="#i-download"/></svg>Tout télécharger (12)</button>
+        </div>
+        <div class="page g-files">
+          <div class="files-main">
+            <div class="toolbar">
+              <div class="seg"><button class="on">Tous · 12</button><button>Reçus · 7</button><button>Envoyés · 5</button></div>
+              <span style="flex:1"></span>
+              <div class="seg"><button class="on"><svg class="i sm"><use href="#i-list"/></svg></button><button><svg class="i sm"><use href="#i-grid"/></svg></button></div>
+            </div>
+            <div class="selbar"><span class="check on" style="border-color:#fff"><svg class="i"><use href="#i-check"/></svg></span><b>3 sélectionnés</b> · 31,6 Mo<span class="sp"></span><button class="btn btn-secondary btn-sm">Supprimer</button><button class="btn btn-primary btn-sm"><svg class="i sm"><use href="#i-download"/></svg>Télécharger (ZIP)</button></div>
+            <div class="thead"><span></span><span>Nom</span><span>Sens</span><span>Taille</span><span>Date</span><span></span></div>
+            <div class="trow sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="n"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><span>IMG_20261128_143022.jpg</span></span><span class="muted">Mobile → PC</span><span>4,1 Mo</span><span class="muted">Aujourd'hui 14:21</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+            <div class="trow sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="n"><span class="ftype"><svg class="i sm"><use href="#i-doc"/></svg></span><span>Rapport_trimestriel_T3.pdf</span></span><span class="muted">Mobile → PC</span><span>2,4 Mo</span><span class="muted">Aujourd'hui 14:20</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+            <div class="trow sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="n"><span class="ftype"><svg class="i sm"><use href="#i-video"/></svg></span><span>VID_20261128_101544.mp4</span></span><span class="muted">Mobile → PC</span><span>25,1 Mo</span><span class="muted">Aujourd'hui 14:18</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+            <div class="trow"><span class="check"></span><span class="n"><span class="ftype"><svg class="i sm"><use href="#i-doc"/></svg></span><span>Contrat_v2.docx</span></span><span class="muted">PC → Mobile</span><span>184 Ko</span><span class="muted">Aujourd'hui 14:05</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+            <div class="trow"><span class="check"></span><span class="n"><span class="ftype"><svg class="i sm"><use href="#i-music"/></svg></span><span>Note_vocale_0412.m4a</span></span><span class="muted">Mobile → PC</span><span>1,2 Mo</span><span class="muted">Aujourd'hui 14:03</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+            <div class="trow"><span class="check"></span><span class="n"><span class="ftype"><svg class="i sm"><use href="#i-zip"/></svg></span><span>Photos_vacances.zip</span></span><span class="muted">PC → Mobile</span><span>212 Mo</span><span class="muted">Hier 18:40</span><span class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></span></div>
+          </div>
+          <aside class="preview">
+            <div class="card-h"><h3>Aperçu</h3><span class="sp"></span><button class="icon-btn"><svg class="i"><use href="#i-external"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="pv-media"><svg class="scene"><use href="#scene"/></svg></div>
+            <div class="pv-info">
+              <h4>IMG_20261128_143022.jpg</h4>
+              <dl class="kv"><dt>Type</dt><dd>Image JPEG</dd><dt>Taille</dt><dd>4,1 Mo</dd><dt>Dimensions</dt><dd>4000 × 3000</dd><dt>Provenance</dt><dd>Galaxy A54</dd><dt>Reçu</dt><dd>28 nov. 2026, 14:21</dd></dl>
+            </div>
+            <div class="pv-actions"><button class="btn btn-secondary"><svg class="i sm"><use href="#i-folder"/></svg>Ouvrir le dossier</button><button class="btn btn-primary"><svg class="i sm"><use href="#i-download"/></svg>Enregistrer</button></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label-screen">Écran 3 — Envoyer vers le téléphone</p>
+  <div class="win">
+    <div class="win-bar"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span>FTS — File Transfer Suite<div class="ctrl"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><div>FTS<small>Transfert local</small></div></div>
+        <nav class="nav">
+          <a href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Fichiers<span class="count">12</span></a>
+          <a class="on" href="#"><svg class="i"><use href="#i-upload"/></svg>Envoyer</a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg>Historique</a>
+        </nav>
+        <div class="side-foot">
+          <div class="row"><span class="muted">Serveur</span><span class="badge ok"><span class="dot"></span>Actif</span></div>
+          <div class="row"><span class="muted">Appareil</span><span>Galaxy A54</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="topbar"><h1>Envoyer</h1><span class="sp"></span><span class="muted" style="font-size:13px">Destination :</span><span class="badge"><svg class="i sm"><use href="#i-phone"/></svg>Galaxy A54</span></div>
+        <div class="page" style="grid-template-columns:1fr 1fr;align-items:start">
+          <div class="drop" style="min-height:420px;justify-content:center">
+            <span class="ico" style="width:56px;height:56px"><svg class="i lg"><use href="#i-upload"/></svg></span>
+            <h4 style="font-size:16px">Glissez vos fichiers ou dossiers ici</h4>
+            <span class="muted" style="font-size:13px;max-width:300px">Ils apparaîtront aussitôt sur le téléphone, dans l'onglet Reçus.</span>
+            <div class="row" style="margin-top:10px"><button class="btn btn-secondary"><svg class="i sm"><use href="#i-folder"/></svg>Choisir un dossier</button><button class="btn btn-primary"><svg class="i sm"><use href="#i-file"/></svg>Choisir des fichiers</button></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>File d'envoi</h3><span class="badge">2 sur 4</span><span class="sp"></span><button class="btn btn-ghost btn-sm">Tout annuler</button></div>
+            <div class="uploading" style="border-top:0"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>PDF</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Facture_2026-11.pdf</span><span class="badge ok">Envoyé</span></div><div class="fsub">96 Ko</div></div></div>
+            <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-image"/></svg><b>PNG</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Plan_bureau.png</span><span class="badge ok">Envoyé</span></div><div class="fsub">1,8 Mo</div></div></div>
+            <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Presentation_client.mp4</span><span class="mono muted">64 %</span></div><div class="progress" style="margin-top:6px"><i style="width:64%"></i></div><div class="fsub" style="margin-top:4px">118 Mo sur 184 Mo · 12,3 Mo/s · 6 s restantes</div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="uploading"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="row" style="justify-content:space-between"><span class="fname">Contrat_v2.docx</span><span class="mono muted">En attente</span></div><div class="progress" style="margin-top:6px"><i style="width:0"></i></div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="label-screen">Écran 4 — Historique</p>
+  <div class="win">
+    <div class="win-bar"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span>FTS — File Transfer Suite<div class="ctrl"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><div>FTS<small>Transfert local</small></div></div>
+        <nav class="nav">
+          <a href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Fichiers<span class="count">12</span></a>
+          <a href="#"><svg class="i"><use href="#i-upload"/></svg>Envoyer</a>
+          <a class="on" href="#"><svg class="i"><use href="#i-clock"/></svg>Historique</a>
+        </nav>
+        <div class="side-foot">
+          <div class="row"><span class="muted">Serveur</span><span class="badge ok"><span class="dot"></span>Actif</span></div>
+          <div class="row"><span class="muted">Appareil</span><span>Galaxy A54</span></div>
+        </div>
+      </aside>
+      <div class="content">
+        <div class="topbar"><h1>Historique</h1><span class="sp"></span><div class="seg"><button class="on">Tout</button><button>Reçus</button><button>Envoyés</button></div><button class="btn btn-secondary btn-sm"><svg class="i sm"><use href="#i-trash"/></svg>Effacer</button></div>
+        <div class="page" style="align-content:start">
+          <div class="card"><div class="stats" style="border:0;grid-template-columns:repeat(4,1fr)">
+            <div><b>12</b><span>Transferts</span></div><div><b>7</b><span>Reçus du mobile</span></div><div><b>5</b><span>Envoyés au mobile</span></div><div><b>348 Mo</b><span>Volume total</span></div>
+          </div></div>
+          <div class="card">
+            <div class="day">Aujourd'hui</div>
+            <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-download"/></svg></span><span class="ftype"><svg class="i"><use href="#i-image"/></svg><b>JPG</b></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub">Reçu de Galaxy A54 · 4,1 Mo</div></div><span class="muted mono">14:21</span><span class="badge ok">Terminé</span></div>
+            <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-download"/></svg></span><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>PDF</b></span><div class="fmeta"><div class="fname">Rapport_trimestriel_T3.pdf</div><div class="fsub">Reçu de Galaxy A54 · 2,4 Mo</div></div><span class="muted mono">14:20</span><span class="badge ok">Terminé</span></div>
+            <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-upload"/></svg></span><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">Envoyé à Galaxy A54 · 184 Ko</div></div><span class="muted mono">14:05</span><span class="badge ok">Terminé</span></div>
+            <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-upload"/></svg></span><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MOV</b></span><div class="fmeta"><div class="fname">Demo_produit.mov</div><div class="fsub">Envoyé à Galaxy A54 · 640 Mo</div></div><span class="muted mono">13:58</span><span class="badge err">Interrompu</span></div>
+            <div class="day">Hier</div>
+            <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-upload"/></svg></span><span class="ftype"><svg class="i"><use href="#i-zip"/></svg><b>ZIP</b></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">Envoyé à Galaxy A54 · 212 Mo</div></div><span class="muted mono">18:40</span><span class="badge ok">Terminé</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================
+     MOBILE ANDROID
+     =================================================================== -->
+<section class="panel" id="mob">
+  <h2 class="sec-title">Application mobile (Android, Flutter)</h2>
+  <p class="sec-sub">Quatre onglets en bas, actions principales accessibles au pouce. Un explorateur intégré donne accès à tout le stockage du téléphone, après une autorisation expliquée clairement.</p>
+
+  <div class="phones">
+
+    <!-- Non connecté -->
+    <div class="phone-wrap">
+      <p class="label-screen">1 · Premier lancement (non connecté)</p>
+      <div class="phone">
+        <div class="sbar"><span>14:18</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="m-top"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><h2>FTS</h2><button class="icon-btn"><svg class="i"><use href="#i-settings"/></svg></button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:4px">
+            <div class="card empty">
+              <span class="ico"><svg class="i lg"><use href="#i-monitor"/></svg></span>
+              <b style="font-size:16px">Aucun PC connecté</b>
+              <span class="muted" style="font-size:13px">Connectez-vous à votre ordinateur pour échanger des fichiers.</span>
+              <ol class="steps" style="margin-top:8px">
+                <li>Lancez FTS sur votre ordinateur</li>
+                <li>Vérifiez que les deux appareils sont sur le même WiFi</li>
+                <li>Scannez le QR code affiché sur le PC</li>
+              </ol>
+            </div>
+            <div class="card" style="padding:12px 14px;display:flex;gap:10px;align-items:center"><svg class="i muted"><use href="#i-wifi"/></svg><div style="flex:1;font-size:13px">WiFi : <b>Maison_5G</b></div><span class="badge ok"><span class="dot"></span>OK</span></div>
+          </div>
+          <div class="m-actionbar" style="flex-direction:column"><button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-scan"/></svg>Scanner le QR code du PC</button><button class="btn btn-ghost btn-block">Saisir l'adresse manuellement</button></div>
+        </div>
+        <div class="m-nav">
+          <a class="on" href="#"><svg class="i"><use href="#i-home"/></svg><span>Accueil</span></a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg><span>Reçus</span></a>
+          <a href="#"><svg class="i"><use href="#i-folder"/></svg><span>Envoyer</span></a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg><span>Historique</span></a>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+    </div>
+
+    <!-- Scan -->
+    <div class="phone-wrap">
+      <p class="label-screen">2 · Scan du QR code</p>
+      <div class="phone">
+        <div class="sbar" style="background:#0E121B;color:#fff"><span>14:19</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="scan">
+          <div style="display:flex;width:100%;align-items:center"><button class="icon-btn" style="color:#fff"><svg class="i"><use href="#i-x"/></svg></button><b style="flex:1;text-align:center;margin-right:32px">Scanner le QR code</b></div>
+          <div class="frame"><i></i><i></i><i></i><i></i><span class="line"></span></div>
+          <p>Placez le QR code affiché sur l'écran du PC dans le cadre.</p>
+          <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-secondary btn-lg btn-block">Saisir l'adresse manuellement</button>
+          </div>
+        </div>
+        <div class="gesture" style="background:#0E121B"><i style="background:#fff"></i></div>
+      </div>
+    </div>
+
+    <!-- Accueil -->
+    <div class="phone-wrap">
+      <p class="label-screen">Accueil</p>
+      <div class="phone">
+        <div class="sbar"><span>14:24</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="m-top"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><h2>FTS</h2><button class="icon-btn"><svg class="i"><use href="#i-settings"/></svg></button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:4px">
+            <div class="card conn">
+              <span class="ico"><svg class="i"><use href="#i-monitor"/></svg></span>
+              <div style="flex:1;min-width:0"><b>PC-BUREAU</b><div class="mono muted">192.168.1.20:8443</div></div>
+              <span class="badge ok"><span class="dot"></span>Connecté</span>
+            </div>
+            <div class="quick">
+              <div class="card"><span class="ico"><svg class="i"><use href="#i-upload"/></svg></span><b>Envoyer</b><span>Vers le PC</span></div>
+              <div class="card"><span class="ico"><svg class="i"><use href="#i-inbox"/></svg></span><b>Recevoir</b><span>3 nouveaux</span></div>
+            </div>
+            <div class="m-head-row"><h5>Récents</h5><a href="#" style="font-size:13px;color:var(--primary);font-weight:600;text-decoration:none">Tout voir</a></div>
+            <div class="card m-list">
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">184 Ko · du PC</div></div><span class="badge info">Nouveau</span></div>
+              <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub">4,1 Mo · envoyé</div></div></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-zip"/></svg><b>ZIP</b></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">212 Mo · du PC</div></div><span class="badge info">Nouveau</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="m-nav">
+          <a class="on" href="#"><svg class="i"><use href="#i-home"/></svg><span>Accueil</span></a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg><span>Reçus</span></a>
+          <a href="#"><svg class="i"><use href="#i-folder"/></svg><span>Envoyer</span></a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg><span>Historique</span></a>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+      <p class="desc">Si aucun PC n'est connecté, la carte du haut devient un grand bouton « Scanner le QR code du PC ».</p>
+    </div>
+
+    <!-- Reçus -->
+    <div class="phone-wrap">
+      <p class="label-screen">Fichiers reçus · Tout télécharger</p>
+      <div class="phone">
+        <div class="sbar"><span>14:25</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="m-top"><h2>Reçus</h2><button class="icon-btn"><svg class="i"><use href="#i-search"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:4px">
+            <div class="m-head-row"><h5>Du PC · 5 fichiers · 228 Mo</h5><a href="#" style="font-size:13px;color:var(--primary);font-weight:600;text-decoration:none">Sélectionner</a></div>
+            <div class="card m-list">
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">184 Ko · 14:05</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-zip"/></svg><b>ZIP</b></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">212 Mo · hier</div></div><button class="icon-btn" style="color:var(--success)"><svg class="i"><use href="#i-check"/></svg></button></div>
+              <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">Plan_bureau.png</div><div class="fsub">1,8 Mo · 13:52</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>PDF</b></span><div class="fmeta"><div class="fname">Facture_2026-11.pdf</div><div class="fsub">96 Ko · 13:50</div><div class="progress" style="margin-top:6px"><i style="width:40%"></i></div></div><span class="mono muted">40 %</span></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="fname">Tutoriel_installation.mp4</div><div class="fsub">14 Mo · 13:47</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+            </div>
+            <div class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center"><svg class="i sm"><use href="#i-folder"/></svg>Enregistrés dans Téléchargements/FTS</div>
+          </div>
+          <div class="m-actionbar"><button class="btn btn-primary btn-lg"><svg class="i"><use href="#i-download"/></svg>Tout télécharger (4)</button></div>
+        </div>
+        <div class="m-nav">
+          <a href="#"><svg class="i"><use href="#i-home"/></svg><span>Accueil</span></a>
+          <a class="on" href="#"><svg class="i"><use href="#i-inbox"/></svg><span>Reçus</span></a>
+          <a href="#"><svg class="i"><use href="#i-folder"/></svg><span>Envoyer</span></a>
+          <a href="#"><svg class="i"><use href="#i-clock"/></svg><span>Historique</span></a>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+      <p class="desc">Un appui sur un fichier ouvre l'aperçu. Le bouton du bas télécharge tous les fichiers pas encore enregistrés.</p>
+    </div>
+
+    <!-- Explorateur -->
+    <div class="phone-wrap">
+      <p class="label-screen">Envoyer · explorateur du téléphone</p>
+      <div class="phone">
+        <div class="sbar"><span>14:26</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="m-top"><button class="icon-btn"><svg class="i"><use href="#i-back"/></svg></button><h2>Envoyer</h2><button class="icon-btn"><svg class="i"><use href="#i-search"/></svg></button></div>
+        <div class="storage"><span class="chip on"><svg class="i sm"><use href="#i-phone"/></svg>Mémoire interne</span><span class="chip"><svg class="i sm"><use href="#i-sd"/></svg>Carte SD</span><span class="chip"><svg class="i sm"><use href="#i-image"/></svg>Galerie</span></div>
+        <div class="crumbs">Mémoire interne <svg class="i sm"><use href="#i-chev"/></svg> DCIM <svg class="i sm"><use href="#i-chev"/></svg> <b>Camera</b></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:0">
+            <div class="card m-list">
+              <div class="file folder"><span class="ftype"><svg class="i"><use href="#i-folder"/></svg></span><div class="fmeta"><div class="fname">Screenshots</div><div class="fsub">48 éléments</div></div><svg class="i muted"><use href="#i-chev"/></svg></div>
+              <div class="file sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub">4,1 Mo</div></div></div>
+              <div class="file sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_142955.jpg</div><div class="fsub">3,8 Mo</div></div></div>
+              <div class="file sel"><span class="check on"><svg class="i"><use href="#i-check"/></svg></span><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="fname">VID_20261128_101544.mp4</div><div class="fsub">25,1 Mo</div></div></div>
+              <div class="file"><span class="check"></span><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261127_190311.jpg</div><div class="fsub">3,2 Mo</div></div></div>
+              <div class="file"><span class="check"></span><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261127_185902.jpg</div><div class="fsub">2,9 Mo</div></div></div>
+            </div>
+          </div>
+          <div class="m-actionbar"><button class="btn btn-secondary btn-lg" style="flex:0 0 auto">Annuler</button><button class="btn btn-primary btn-lg"><svg class="i"><use href="#i-upload"/></svg>Envoyer 3 fichiers · 33 Mo</button></div>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+      <p class="desc">Accès à toute la mémoire (interne et carte SD), dossiers compris. Un appui long active la sélection multiple.</p>
+    </div>
+
+    <!-- Permission -->
+    <div class="phone-wrap">
+      <p class="label-screen">Autorisation d'accès aux fichiers</p>
+      <div class="phone">
+        <div class="sbar"><span>14:20</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="perm">
+          <span class="ico"><svg class="i lg"><use href="#i-shield"/></svg></span>
+          <h3>Autoriser FTS à accéder à vos fichiers</h3>
+          <p class="muted" style="font-size:13px">Pour parcourir et envoyer n'importe quel fichier de votre téléphone, FTS a besoin de l'autorisation « Accès à tous les fichiers ».</p>
+          <ul>
+            <li><svg class="i sm"><use href="#i-check"/></svg>Parcourir tous vos dossiers, y compris la carte SD</li>
+            <li><svg class="i sm"><use href="#i-check"/></svg>Enregistrer les fichiers reçus où vous le souhaitez</li>
+            <li><svg class="i sm"><use href="#i-lock"/></svg>Vos fichiers restent sur votre réseau local, rien n'est envoyé sur Internet</li>
+          </ul>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-primary btn-lg btn-block">Autoriser l'accès</button>
+            <button class="btn btn-ghost btn-lg btn-block">Utiliser seulement la galerie</button>
+          </div>
+          <p class="note">Vous pouvez retirer cette autorisation à tout moment dans Paramètres › Applications › FTS.</p>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+      <p class="desc">Affiché une seule fois avant d'ouvrir les paramètres Android. Refuser laisse un mode limité (sélecteur système).</p>
+    </div>
+
+    <!-- Aperçu PDF -->
+    <div class="phone-wrap">
+      <p class="label-screen">Aperçu de document</p>
+      <div class="phone" style="border-color:#1C2130">
+        <div class="sbar" style="background:#0E121B;color:#fff"><span>14:27</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="viewer">
+          <div class="vtop"><button class="icon-btn"><svg class="i"><use href="#i-back"/></svg></button><div><b>Rapport_trimestriel_T3.pdf</b><span>2,4 Mo · page 1 sur 12</span></div><button class="icon-btn"><svg class="i"><use href="#i-share"/></svg></button></div>
+          <div class="stage">
+            <div class="pdf-page">
+              <h6>Rapport trimestriel — T3 2026</h6>
+              <p style="width:92%"></p><p style="width:86%"></p><p style="width:95%"></p><p style="width:60%"></p>
+              <div style="height:70px;background:#E9EDF3;margin:10px 0;border-radius:1px"></div>
+              <p style="width:90%"></p><p style="width:94%"></p><p style="width:80%"></p><p style="width:88%"></p><p style="width:45%"></p>
+              <p style="width:91%;margin-top:12px"></p><p style="width:84%"></p><p style="width:70%"></p>
+            </div>
+          </div>
+          <div class="vbot"><span class="mono" style="opacity:.7">1 / 12</span><button class="btn btn-secondary btn-sm"><svg class="i sm"><use href="#i-external"/></svg>Ouvrir avec…</button><button class="btn btn-primary btn-sm"><svg class="i sm"><use href="#i-download"/></svg>Enregistrer</button></div>
+        </div>
+        <div class="gesture" style="background:#0E121B"><i style="background:#fff"></i></div>
+      </div>
+      <p class="desc">Images (zoom), vidéos et audio (lecteur), PDF et texte s'affichent dans l'application. Word et Excel s'ouvrent avec l'application installée.</p>
+    </div>
+
+    <!-- Historique -->
+    <div class="phone-wrap">
+      <p class="label-screen">Historique</p>
+      <div class="phone">
+        <div class="sbar"><span>14:28</span><span class="r"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="m-top"><h2>Historique</h2><button class="icon-btn"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:4px">
+            <div class="card"><div class="stats" style="border:0">
+              <div><b>12</b><span>Transferts</span></div><div><b>7</b><span>Envoyés</span></div><div><b>348 Mo</b><span>Volume</span></div>
+            </div></div>
+            <div class="seg" style="align-self:flex-start;background:var(--surface)"><button class="on">Tout</button><button>Envoyés</button><button>Reçus</button></div>
+            <div class="card m-list" style="overflow:hidden">
+              <div class="day">Aujourd'hui</div>
+              <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-upload"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub">Envoyé · 4,1 Mo · 14:21</div></div></div>
+              <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-upload"/></svg></span><div class="fmeta"><div class="fname">Rapport_trimestriel_T3.pdf</div><div class="fsub">Envoyé · 2,4 Mo · 14:20</div></div></div>
+              <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-download"/></svg></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">Reçu · 184 Ko · 14:05</div></div></div>
+              <div class="file"><span class="dir-ico" style="color:var(--danger)"><svg class="i sm"><use href="#i-x"/></svg></span><div class="fmeta"><div class="fname">Demo_produit.mov</div><div class="fsub" style="color:var(--danger)">Interrompu · 13:58</div></div><button class="btn btn-secondary btn-sm">Réessayer</button></div>
+              <div class="day">Hier</div>
+              <div class="file"><span class="dir-ico"><svg class="i sm"><use href="#i-download"/></svg></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">Reçu · 212 Mo · 18:40</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="m-nav">
+          <a href="#"><svg class="i"><use href="#i-home"/></svg><span>Accueil</span></a>
+          <a href="#"><svg class="i"><use href="#i-inbox"/></svg><span>Reçus</span></a>
+          <a href="#"><svg class="i"><use href="#i-folder"/></svg><span>Envoyer</span></a>
+          <a class="on" href="#"><svg class="i"><use href="#i-clock"/></svg><span>Historique</span></a>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================================================================
+     WEB (QR)
+     =================================================================== -->
+<section class="panel" id="web">
+  <h2 class="sec-title">Page web ouverte par le QR code</h2>
+  <p class="sec-sub">Pour un téléphone sans l'application. Conçue d'abord pour mobile, deux onglets (Recevoir / Envoyer), puis élargie proprement sur tablette et ordinateur.</p>
+
+  <div class="phones">
+
+    <div class="phone-wrap">
+      <p class="label-screen">Mobile · Recevoir</p>
+      <div class="phone">
+        <div class="sbar"><span>14:30</span><span class="r"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="w-head"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span class="brand">FTS</span><span class="badge ok"><span class="dot"></span>PC-BUREAU</span></div>
+        <div class="w-tabs"><button class="on"><svg class="i sm"><use href="#i-download"/></svg>Recevoir <span class="n">4</span></button><button><svg class="i sm"><use href="#i-upload"/></svg>Envoyer</button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:14px">
+            <div class="m-head-row"><h5>Partagés par le PC</h5><span class="muted" style="font-size:12px">228 Mo</span></div>
+            <div class="card m-list">
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">184 Ko · il y a 2 min</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="fname">Tutoriel_installation.mp4</div><div class="fsub">14 Mo · il y a 8 min</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+              <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">Plan_bureau.png</div><div class="fsub">1,8 Mo · il y a 12 min</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-zip"/></svg><b>ZIP</b></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">212 Mo · hier</div></div><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div>
+            </div>
+            <p class="muted" style="font-size:12px;text-align:center">Les nouveaux fichiers apparaissent automatiquement.</p>
+          </div>
+          <div class="m-actionbar"><button class="btn btn-primary btn-lg"><svg class="i"><use href="#i-download"/></svg>Tout télécharger · ZIP 228 Mo</button></div>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <p class="label-screen">Mobile · Aperçu vidéo</p>
+      <div class="phone">
+        <div class="sbar"><span>14:31</span><span class="r"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="w-head"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span class="brand">FTS</span><span class="badge ok"><span class="dot"></span>PC-BUREAU</span></div>
+        <div class="w-tabs"><button class="on">Recevoir <span class="n">4</span></button><button>Envoyer</button></div>
+        <div class="m-body"></div>
+        <div class="sheet-back">
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="sh"><span class="ftype"><svg class="i"><use href="#i-video"/></svg></span><div><b>Tutoriel_installation.mp4</b><span>Vidéo MP4 · 14 Mo · 1:42</span></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="media"><span class="play"><svg class="i"><use href="#i-play"/></svg></span><div class="bar"><span>0:24</span><div class="progress"><i style="width:24%"></i></div><span>1:42</span></div></div>
+            <div style="padding:0 16px"><dl class="kv" style="margin:0 0 14px"><dt>Partagé par</dt><dd>PC-BUREAU</dd><dt>Date</dt><dd>Aujourd'hui, 14:22</dd></dl></div>
+            <div class="foot"><button class="btn btn-secondary btn-lg"><svg class="i sm"><use href="#i-share"/></svg>Partager</button><button class="btn btn-primary btn-lg"><svg class="i sm"><use href="#i-download"/></svg>Télécharger</button></div>
+          </div>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <p class="label-screen">Mobile · Envoyer</p>
+      <div class="phone">
+        <div class="sbar"><span>14:32</span><span class="r"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+        <div class="w-head"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span class="brand">FTS</span><span class="badge ok"><span class="dot"></span>PC-BUREAU</span></div>
+        <div class="w-tabs"><button>Recevoir <span class="n">4</span></button><button class="on">Envoyer</button></div>
+        <div class="m-body">
+          <div class="m-scroll" style="padding-top:14px">
+            <div class="drop" style="padding:24px 16px">
+              <span class="ico"><svg class="i lg"><use href="#i-upload"/></svg></span>
+              <h4>Envoyer vers le PC</h4>
+              <span class="muted" style="font-size:13px">Photos, vidéos, documents. Plusieurs fichiers possibles.</span>
+              <div class="row" style="margin-top:8px;width:100%"><button class="btn btn-secondary" style="flex:1"><svg class="i sm"><use href="#i-image"/></svg>Galerie</button><button class="btn btn-primary" style="flex:1"><svg class="i sm"><use href="#i-file"/></svg>Fichiers</button></div>
+            </div>
+            <div class="m-head-row"><h5>En cours · 2 sur 3</h5><span class="mono muted">7,9 / 33 Mo</span></div>
+            <div class="card m-list">
+              <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_143022.jpg</div><div class="fsub" style="color:var(--success)"><svg class="i sm"><use href="#i-check"/></svg>Envoyé</div></div></div>
+              <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">IMG_20261128_142955.jpg</div><div class="progress" style="margin-top:6px"><i style="width:72%"></i></div></div><span class="mono muted">72 %</span></div>
+              <div class="file"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="fname">VID_20261128_101544.mp4</div><div class="fsub">En attente</div></div><button class="icon-btn"><svg class="i"><use href="#i-x"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="gesture"><i></i></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="label-screen" style="margin-top:36px">Tablette et ordinateur · même page, mise en page élargie</p>
+  <div class="phones">
+    <div class="web-wide">
+      <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="addr"><svg class="i sm"><use href="#i-lock"/></svg>192.168.1.20:8443/app</span></div>
+      <div class="ww-head"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><b>FTS</b><span class="sp"></span><span class="badge ok"><span class="dot"></span>Connecté à PC-BUREAU</span></div>
+      <div class="ww-body">
+        <div class="ww-grid">
+          <div class="card">
+            <div class="card-h"><h3>Fichiers partagés</h3><span class="badge">4</span><span class="sp"></span><button class="btn btn-primary btn-sm"><svg class="i sm"><use href="#i-download"/></svg>Tout télécharger</button></div>
+            <div class="file"><span class="ftype"><svg class="i"><use href="#i-doc"/></svg><b>DOCX</b></span><div class="fmeta"><div class="fname">Contrat_v2.docx</div><div class="fsub">184 Ko · il y a 2 min</div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-eye"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+            <div class="file"><span class="ftype"><svg class="i"><use href="#i-video"/></svg><b>MP4</b></span><div class="fmeta"><div class="fname">Tutoriel_installation.mp4</div><div class="fsub">14 Mo · il y a 8 min</div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-eye"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+            <div class="file"><span class="ftype img"><svg class="i" style="width:100%;height:100%"><use href="#scene"/></svg></span><div class="fmeta"><div class="fname">Plan_bureau.png</div><div class="fsub">1,8 Mo · il y a 12 min</div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-eye"/></svg></button><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+            <div class="file"><span class="ftype"><svg class="i"><use href="#i-zip"/></svg><b>ZIP</b></span><div class="fmeta"><div class="fname">Photos_vacances.zip</div><div class="fsub">212 Mo · hier</div></div><div class="factions"><button class="icon-btn"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Envoyer au PC</h3></div>
+            <div class="card-b"><div class="drop" style="padding:20px 12px"><span class="ico"><svg class="i lg"><use href="#i-upload"/></svg></span><h4>Déposez vos fichiers</h4><button class="btn btn-secondary btn-sm">Parcourir</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* Onglets */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.getElementById(b.dataset.t).scrollIntoView({behavior:'smooth'});
+}));
+/* QR code factice (illustration) */
+document.querySelectorAll('[data-qr]').forEach(el=>{
+  const n=25;let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+  const finder=(r,c)=>{for(const [y,x] of [[0,0],[0,n-7],[n-7,0]]){const dy=r-y,dx=c-x;if(dy>=0&&dy<7&&dx>=0&&dx<7){return dy===0||dy===6||dx===0||dx===6||(dy>=2&&dy<=4&&dx>=2&&dx<=4)?1:0}if(dy>=-1&&dy<8&&dx>=-1&&dx<8)return 0}return -1};
+  let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const f=finder(r,c);h+='<i class="'+((f===1||(f===-1&&rnd()>.52))?'b':'')+'"></i>'}
+  el.innerHTML=h;
+});
+</script>
+</body>
+</html>

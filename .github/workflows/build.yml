@@ -1,0 +1,82 @@
+# Compilation automatique de FTS sur les serveurs de GitHub.
+# Déclenchement : à chaque push sur main, ou à la main (onglet Actions > Build FTS > Run workflow).
+# Résultats : onglet Actions > dernier run > section « Artifacts ».
+name: Build FTS
+
+on:
+  push:
+    branches: [main, v2]
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.47.6"
+
+jobs:
+  windows:
+    name: Windows (installateur .exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1. Serveur Python -> release/FTS/server/Fts.exe (sans console)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Serveur (PyInstaller)
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          python -m PyInstaller app.spec --clean --noconfirm --distpath ../release/FTS/server --workpath build
+
+      # 2. Application de bureau Flutter -> release/FTS/
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Application de bureau (Flutter Windows)
+        working-directory: desktop
+        run: |
+          flutter pub get
+          flutter build windows --release
+          Copy-Item -Recurse -Force build/windows/x64/runner/Release/* ../release/FTS/
+
+      # 3. Installateur Inno Setup -> release/FTS-Setup-1.0.0.exe
+      - name: Installateur (Inno Setup)
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\fts.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FTS-Windows-Installateur
+          path: release/FTS-Setup-*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FTS-Windows-Portable
+          path: release/FTS/
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: APK
+        working-directory: fts
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FTS-Android-APK
+          path: fts/build/app/outputs/flutter-apk/app-release.apk

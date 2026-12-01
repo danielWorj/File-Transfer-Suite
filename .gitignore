@@ -1,3 +1,30 @@
-certs/
-env/
-storage/
+# --- Archives, binaires et sorties de compilation ---
+*.zip
+*.exe
+*.apk
+release/
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/.kotlin/
+**/node_modules/
+**/__pycache__/
+*.pyc
+.idea/
+*.iml
+local.properties
+
+# --- Serveur Python : environnement et données locales ---
+backend/env/
+backend/dist/
+backend/installation/
+backend/outputs/
+backend/storage/
+backend/logs/
+backend/certs/
+
+# --- Documents personnels / non nécessaires à la compilation ---
+document.pdf
+web/
+.vscode/
+ui/files (6)/

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historique des transferts</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="./fts-base.css">
+</head>
+<body>
+
+<!--
+  ============================================================================
+  Bloc à copier dans le template du composant Angular "HistoriqueComponent".
+  ============================================================================
+-->
+<div class="fts-app">
+  <div class="fts-shell fts-page-historique">
+
+    <div class="fts-page-head">
+      <div class="fts-eyebrow">Historique</div>
+      <h1 class="fts-title">Historique des transferts</h1>
+      <p class="fts-subtitle">Retrouvez l'ensemble des fichiers envoyés et reçus depuis cet appareil.</p>
+    </div>
+
+    <div class="fts-stat-row">
+      <div class="fts-stat">
+        <div class="fts-stat-label">Total transferts</div>
+        <div class="fts-stat-value">128</div>
+      </div>
+      <div class="fts-stat">
+        <div class="fts-stat-label">Envoyés</div>
+        <div class="fts-stat-value">76</div>
+      </div>
+      <div class="fts-stat">
+        <div class="fts-stat-label">Reçus</div>
+        <div class="fts-stat-value">52</div>
+      </div>
+      <div class="fts-stat">
+        <div class="fts-stat-label">Volume total</div>
+        <div class="fts-stat-value">14,2 Go</div>
+      </div>
+    </div>
+
+    <div class="fts-card">
+      <div class="fts-card-body" style="padding-bottom: 0;">
+        <div class="fts-toolbar">
+          <div style="position: relative; flex: 1 1 280px; max-width: 280px;">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:.75rem; top:50%; transform:translateY(-50%); color: var(--fts-muted); font-size:.78rem;"></i>
+            <input type="search" id="historique-recherche" class="fts-input" placeholder="Rechercher un fichier…" style="padding-left: 2.1rem;">
+          </div>
+
+          <select id="historique-filtre-sens" class="fts-select" style="max-width: 160px;">
+            <option value="tous">Tous les sens</option>
+            <option value="Envoyé">Envoyés</option>
+            <option value="Reçu">Reçus</option>
+          </select>
+
+          <select id="historique-filtre-statut" class="fts-select" style="max-width: 160px;">
+            <option value="tous">Tous les statuts</option>
+            <option value="Terminé">Terminé</option>
+            <option value="Échoué">Échoué</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fts-table-wrap">
+        <table class="fts-table" id="historique-table">
+          <thead>
+            <tr>
+              <th>Fichier</th>
+              <th>Sens</th>
+              <th>Taille</th>
+              <th>Appareil</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr data-nom="rapport_q3.pdf" data-sens="Envoyé" data-statut="Terminé">
+              <td>
+                <span class="fts-file-name-cell">
+                  <span class="fts-file-icon"><i class="fa-solid fa-file-pdf"></i></span>
+                  rapport_q3.pdf
+                </span>
+              </td>
+              <td><span class="fts-badge fts-badge-info"><i class="fa-solid fa-arrow-up"></i> Envoyé</span></td>
+              <td class="fts-mono">2,1 Mo</td>
+              <td>iPhone de Marc</td>
+              <td class="fts-mono">20/06/2026 09:14</td>
+              <td><span class="fts-badge fts-badge-success"><i class="fa-solid fa-check"></i> Terminé</span></td>
+              <td>
+                <div class="fts-table-actions">
+                  <button type="button" class="fts-icon-action" title="Télécharger"><i class="fa-solid fa-download"></i></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-nom="photos_vacances.zip" data-sens="Reçu" data-statut="Terminé">
+              <td>
+                <span class="fts-file-name-cell">
+                  <span class="fts-file-icon"><i class="fa-solid fa-file-zipper"></i></span>
+                  photos_vacances.zip
+                </span>
+              </td>
+              <td><span class="fts-badge fts-badge-info"><i class="fa-solid fa-arrow-down"></i> Reçu</span></td>
+              <td class="fts-mono">340 Mo</td>
+              <td>Pixel 8 de Léa</td>
+              <td class="fts-mono">19/06/2026 18:02</td>
+              <td><span class="fts-badge fts-badge-success"><i class="fa-solid fa-check"></i> Terminé</span></td>
+              <td>
+                <div class="fts-table-actions">
+                  <button type="button" class="fts-icon-action" title="Télécharger"><i class="fa-solid fa-download"></i></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-nom="maquette_v2.sketch" data-sens="Envoyé" data-statut="Échoué">
+              <td>
+                <span class="fts-file-name-cell">
+                  <span class="fts-file-icon"><i class="fa-solid fa-file"></i></span>
+                  maquette_v2.sketch
+                </span>
+              </td>
+              <td><span class="fts-badge fts-badge-info"><i class="fa-solid fa-arrow-up"></i> Envoyé</span></td>
+              <td class="fts-mono">18,9 Mo</td>
+              <td>iPhone de Marc</td>
+              <td class="fts-mono">18/06/2026 11:47</td>
+              <td><span class="fts-badge fts-badge-danger"><i class="fa-solid fa-xmark"></i> Échoué</span></td>
+              <td>
+                <div class="fts-table-actions">
+                  <button type="button" class="fts-icon-action" title="Réessayer"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-nom="video_demo.mp4" data-sens="Reçu" data-statut="Terminé">
+              <td>
+                <span class="fts-file-name-cell">
+                  <span class="fts-file-icon"><i class="fa-solid fa-file-video"></i></span>
+                  video_demo.mp4
+                </span>
+              </td>
+              <td><span class="fts-badge fts-badge-info"><i class="fa-solid fa-arrow-down"></i> Reçu</span></td>
+              <td class="fts-mono">76,3 Mo</td>
+              <td>Pixel 8 de Léa</td>
+              <td class="fts-mono">17/06/2026 15:30</td>
+              <td><span class="fts-badge fts-badge-success"><i class="fa-solid fa-check"></i> Terminé</span></td>
+              <td>
+                <div class="fts-table-actions">
+                  <button type="button" class="fts-icon-action" title="Télécharger"><i class="fa-solid fa-download"></i></button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- État vide, masqué par défaut : affiché par le JS si la recherche/filtre ne retourne rien -->
+      <div class="fts-empty d-none" id="historique-empty">
+        <i class="fa-regular fa-folder-open"></i>
+        <p>Aucun transfert ne correspond à votre recherche.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ==========================================================================
+  // Filtrage / recherche côté client. En Angular, ces 3 critères deviendraient
+  // des propriétés liées à un *ngFor avec un pipe ou une méthode de filtrage.
+  // ==========================================================================
+  (function () {
+    var root = document.querySelector('.fts-page-historique');
+    if (!root) return;
+
+    var input = root.querySelector('#historique-recherche');
+    var selectSens = root.querySelector('#historique-filtre-sens');
+    var selectStatut = root.querySelector('#historique-filtre-statut');
+    var rows = Array.prototype.slice.call(root.querySelectorAll('#historique-table tbody tr'));
+    var emptyState = root.querySelector('#historique-empty');
+
+    function applyFilters() {
+      var term = (input.value || '').toLowerCase().trim();
+      var sens = selectSens.value;
+      var statut = selectStatut.value;
+      var visibleCount = 0;
+
+      rows.forEach(function (row) {
+        var matchesTerm = row.dataset.nom.toLowerCase().indexOf(term) !== -1;
+        var matchesSens = sens === 'tous' || row.dataset.sens === sens;
+        var matchesStatut = statut === 'tous' || row.dataset.statut === statut;
+        var visible = matchesTerm && matchesSens && matchesStatut;
+
+        row.classList.toggle('d-none', !visible);
+        if (visible) visibleCount++;
+      });
+
+      emptyState.classList.toggle('d-none', visibleCount > 0);
+    }
+
+    [input, selectSens, selectStatut].forEach(function (el) {
+      el.addEventListener('input', applyFilters);
+      el.addEventListener('change', applyFilters);
+    });
+  })();
+</script>
+
+</body>
+</html>
