@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -41,6 +43,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _watchdog?.cancel();
     _scanner.dispose();
     super.dispose();
   }
@@ -49,40 +52,76 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        // Retour des paramètres : l'autorisation a pu changer.
-        _ensurePermission();
-      case AppLifecycleState.inactive:
+        // Retour des paramètres : l'autorisation a pu changer. On ne fait
+        // que relire l'état (pas de nouvelle demande), sinon la fermeture
+        // de la boîte d'autorisation relancerait une demande en boucle.
+        if (!_requesting) _ensurePermission(ask: false);
       case AppLifecycleState.paused:
+        // Pas sur « inactive » : la boîte d'autorisation Android rend
+        // l'app inactive et couperait la caméra en plein démarrage.
         _scanner.stop();
       default:
         break;
     }
   }
 
-  Future<void> _ensurePermission() async {
-    var status = await Permission.camera.status;
-    if (!status.isGranted && !status.isPermanentlyDenied) {
-      status = await Permission.camera.request();
+  bool _requesting = false;
+
+  Future<void> _ensurePermission({bool ask = true}) async {
+    if (_requesting) return;
+    _requesting = true;
+    try {
+      var status = await Permission.camera.status;
+      if (ask && !status.isGranted && !status.isPermanentlyDenied) {
+        status = await Permission.camera.request();
+      }
+      if (!mounted) return;
+      setState(() => _cam = status.isGranted
+          ? _Cam.granted
+          : status.isPermanentlyDenied
+              ? _Cam.blocked
+              : _Cam.denied);
+      if (status.isGranted) await _startCamera();
+    } finally {
+      _requesting = false;
     }
-    if (!mounted) return;
-    setState(() => _cam = status.isGranted
-        ? _Cam.granted
-        : status.isPermanentlyDenied
-            ? _Cam.blocked
-            : _Cam.denied);
-    if (status.isGranted) await _startCamera();
   }
 
+  /// Erreur levée par start() mais non exposée par le contrôleur
+  /// (ex. controllerNotAttached), ou démarrage qui ne répond pas.
+  String? _startError;
+  Timer? _watchdog;
+
   Future<void> _startCamera() async {
+    // Le widget MobileScanner doit être monté avant start() : sinon le
+    // contrôleur lève controllerNotAttached sans passer par errorBuilder.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final s = _scanner.value;
+    // Évite un double start() (erreur controllerInitializing/AlreadyInitialized).
+    if (s.isRunning || s.isStarting) return;
+    _watchdog?.cancel();
+    _watchdog = Timer(const Duration(seconds: 8), () {
+      final v = _scanner.value;
+      if (mounted && !v.isRunning && v.error == null) {
+        setState(() => _startError = 'timeout — isStarting=${v.isStarting} isInitialized=${v.isInitialized}');
+      }
+    });
     try {
       await _scanner.start();
-    } catch (_) {
-      // L'erreur est exposée par le contrôleur et affichée par errorBuilder.
+    } on MobileScannerException catch (e) {
+      if (_scanner.value.error == null) {
+        _startError = '${e.errorCode.name}${e.errorDetails?.message != null ? ' — ${e.errorDetails!.message}' : ''}';
+      }
+    } catch (e) {
+      _startError = e.toString();
     }
+    if (_scanner.value.isRunning) _watchdog?.cancel();
     if (mounted) setState(() {});
   }
 
   Future<void> _retry() async {
+    setState(() => _startError = null);
     await _scanner.stop();
     await _startCamera();
   }
@@ -167,6 +206,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                                 message: "L'accès à la caméra est bloqué. Activez-le dans les paramètres de SenIci.",
                                 action: 'Ouvrir les paramètres',
                                 onAction: openAppSettings,
+                              ),
+                            _Cam.granted when _startError != null => _CameraProblem(
+                                message: "La caméra n'a pas pu démarrer.",
+                                detail: _startError,
+                                action: 'Réessayer',
+                                onAction: _retry,
                               ),
                             _Cam.granted => MobileScanner(
                                 controller: _scanner,
