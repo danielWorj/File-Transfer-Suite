@@ -132,7 +132,7 @@ class _SendScreenState extends State<SendScreen> with WidgetsBindingObserver {
   void _send(List<File> files) {
     final app = AppScope.read(context);
     if (!app.connected) {
-      showToast(context, 'Connectez-vous d\'abord au PC.', error: true);
+      showToast(context, 'Connectez-vous d\'abord à un PC ou à un téléphone.', error: true);
       return;
     }
     app.enqueue(files);
@@ -391,7 +391,7 @@ class _UploadPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             child: Row(children: [
-              Expanded(child: Text('Envoi vers le PC · $done sur $total', style: T.h)),
+              Expanded(child: Text('Envoi vers ${app.peer} · $done sur $total', style: T.h)),
             ]),
           ),
           const Divider(),

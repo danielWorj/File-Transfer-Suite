@@ -124,7 +124,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 title: 'Aucun transfert',
                 text: app.connected
                     ? 'Les fichiers échangés pendant cette session apparaîtront ici.'
-                    : 'Connectez-vous au PC pour voir les transferts de la session.',
+                    : 'Connectez-vous à un PC ou à un téléphone pour voir les transferts de la session.',
               )
             else
               FtsCard(child: Column(children: [

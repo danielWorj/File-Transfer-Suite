@@ -1,4 +1,5 @@
-/// Client réseau du serveur SenIci (Flask + Socket.IO) qui tourne sur le PC.
+/// Client réseau du serveur SenIci : celui du PC (Flask + Socket.IO) ou celui
+/// d'un autre téléphone en mode partage (voir phone_host.dart).
 library;
 
 import 'dart:async';
@@ -55,10 +56,13 @@ class TransferFile {
 
 /// Résultat d'un appairage réussi.
 class Pairing {
-  Pairing(this.baseUrl, this.token, this.hostName);
+  Pairing(this.baseUrl, this.token, this.hostName, {this.isPhone = false});
   final String baseUrl;
   final String token;
   final String hostName;
+
+  /// Hôte = un autre téléphone (partage entre téléphones), pas le PC.
+  final bool isPhone;
 }
 
 class FtsApi {
@@ -76,6 +80,10 @@ class FtsApi {
   String? baseUrl;
   String? token;
 
+  /// Connecté à un autre téléphone plutôt qu'au PC.
+  bool isPhone = false;
+  String get peer => isPhone ? 'le téléphone' : 'le PC';
+
   Map<String, String> get _auth => {'Authorization': 'Bearer $token'};
 
   /// URL directe d'un fichier (aperçu image / vidéo / audio en flux).
@@ -86,7 +94,7 @@ class FtsApi {
 
   /// Accepte l'URL du QR code (`http://IP:PORT/app/?token=...`) ou une
   /// adresse saisie à la main (`192.168.1.20:8443`).
-  Future<Pairing> pair(String input) async {
+  Future<Pairing> pair(String input, {String device = ''}) async {
     var raw = input.trim();
     if (raw.isEmpty) throw ApiException('Adresse vide.');
     if (!raw.contains('://')) raw = 'http://$raw';
@@ -101,6 +109,7 @@ class FtsApi {
     if (ping.statusCode != 200) {
       throw ApiException("Aucun serveur SenIci à cette adresse.");
     }
+    final phone = ping.data is Map && ping.data['kind'] == 'phone';
 
     if (tk.isEmpty) {
       final s = await _guard(() => _dio.get('$origin/api/session'));
@@ -111,24 +120,26 @@ class FtsApi {
     final res = await _guard(() => _dio.post(
           '$origin/api/pair',
           data: {'token': tk},
-          options: Options(contentType: Headers.jsonContentType),
+          options: Options(contentType: Headers.jsonContentType, headers: {'X-Device': device}),
         ));
     if (res.statusCode == 401) {
-      throw ApiException('Code expiré. Scannez le nouveau QR code affiché sur le PC.', statusCode: 401);
+      throw ApiException('Code expiré. Scannez le nouveau QR code affiché sur .', statusCode: 401);
     }
     if (res.statusCode != 200) {
-      throw ApiException('Connexion refusée par le PC (${res.statusCode}).');
+      throw ApiException('Connexion refusée par  (${res.statusCode}).');
     }
     baseUrl = origin;
     token = tk;
+    isPhone = phone;
     final host = (res.data is Map ? res.data['host'] : null)?.toString() ?? uri.host;
-    return Pairing(origin, tk, host);
+    return Pairing(origin, tk, host, isPhone: phone);
   }
 
   void reset() {
     disconnectSocket();
     baseUrl = null;
     token = null;
+    isPhone = false;
   }
 
   // ---------------------------------------------------------------- Fichiers
@@ -247,7 +258,9 @@ class FtsApi {
       if (e.type == DioExceptionType.cancel) throw ApiException('Annulé.');
       if (e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.connectionError) {
         throw ApiException(
-          'PC injoignable. Vérifiez que SenIci est ouvert sur l\'ordinateur et que les deux appareils sont sur le même WiFi.',
+          isPhone
+              ? 'Téléphone injoignable. Vérifiez que l\'écran de partage est ouvert sur l\'autre téléphone et que les deux sont sur le même réseau.'
+              : 'PC injoignable. Vérifiez que SenIci est ouvert sur l\'ordinateur et que les deux appareils sont sur le même WiFi.',
         );
       }
       throw ApiException('Erreur réseau : ${e.message ?? e.type.name}');

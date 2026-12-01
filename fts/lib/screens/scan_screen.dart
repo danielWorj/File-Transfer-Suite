@@ -240,7 +240,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                             child: const Column(mainAxisSize: MainAxisSize.min, children: [
                               CircularProgressIndicator(color: Colors.white),
                               SizedBox(height: 12),
-                              Text('Connexion au PC…', style: TextStyle(color: Colors.white)),
+                              Text('Connexion…', style: TextStyle(color: Colors.white)),
                             ]),
                           ),
                         ),
@@ -250,7 +250,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   SizedBox(
                     width: 260,
                     child: Text(
-                      _error ?? "Placez le QR code affiché sur l'écran du PC dans le cadre.",
+                      _error ?? "Placez le QR code affiché sur le PC ou sur l'autre téléphone dans le cadre.",
                       textAlign: TextAlign.center,
                       style: TextStyle(color: _error != null ? const Color(0xFFFF8A80) : Colors.white70, fontSize: 13),
                     ),
@@ -357,9 +357,9 @@ Future<String?> askAddress(BuildContext context) {
     builder: (ctx) => Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Adresse du PC', style: T.title),
+        const Text('Adresse de l\'appareil', style: T.title),
         const SizedBox(height: 6),
-        const Text("Recopiez l'adresse affichée sous le QR code dans SenIci sur l'ordinateur.",
+        const Text("Recopiez l'adresse affichée sous le QR code dans SenIci, sur l'ordinateur ou sur l'autre téléphone.",
             style: TextStyle(fontSize: 13, color: C.muted)),
         const SizedBox(height: 16),
         TextField(

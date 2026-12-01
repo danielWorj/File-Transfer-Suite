@@ -29,12 +29,12 @@ class ReceivedScreen extends StatelessWidget {
             ? ListView(padding: const EdgeInsets.all(16), children: [
                 EmptyState(
                   icon: Icons.computer_outlined,
-                  title: 'Aucun PC connecté',
-                  text: 'Connectez-vous à votre ordinateur pour recevoir ses fichiers.',
+                  title: 'Aucun appareil connecté',
+                  text: 'Connectez-vous à un PC ou à un autre téléphone pour recevoir ses fichiers.',
                   action: FilledButton.icon(
                     onPressed: () => openScanner(context),
                     icon: const Icon(Icons.qr_code_scanner, size: 18),
-                    label: const Text('Scanner le QR code'),
+                    label: const Text('Scanner un QR code'),
                   ),
                 ),
               ])
@@ -42,13 +42,13 @@ class ReceivedScreen extends StatelessWidget {
                 onRefresh: app.refresh,
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
                   if (files.isEmpty)
-                    const EmptyState(
+                    EmptyState(
                       icon: Icons.move_to_inbox_outlined,
                       title: 'Aucun fichier pour l\'instant',
-                      text: 'Les fichiers envoyés depuis le PC apparaîtront ici automatiquement.',
+                      text: 'Les fichiers envoyés depuis ${app.peer} apparaîtront ici automatiquement.',
                     )
                   else ...[
-                    SectionLabel('Du PC · ${files.length} fichier${files.length > 1 ? 's' : ''} · ${fmtSize(total)}'),
+                    SectionLabel('${app.isPhone ? 'Du téléphone' : 'Du PC'} · ${files.length} fichier${files.length > 1 ? 's' : ''} · ${fmtSize(total)}'),
                     const SizedBox(height: 8),
                     FtsListCard(children: [
                       for (final f in files)

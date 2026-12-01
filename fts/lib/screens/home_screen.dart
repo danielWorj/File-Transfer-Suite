@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/ui.dart';
 import 'preview_screen.dart';
 import 'scan_screen.dart';
+import 'share_phone_screen.dart';
 import 'shell.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -22,8 +23,59 @@ class HomeScreen extends StatelessWidget {
           IconButton(onPressed: () => openSettings(context), icon: const Icon(Icons.settings_outlined, color: C.ink2)),
         ],
       ),
+      ListenableBuilder(
+        listenable: app.host,
+        builder: (context, _) => app.host.running ? const _SharingBanner() : const SizedBox.shrink(),
+      ),
       Expanded(child: app.connected ? const _Connected() : const _NotConnected()),
     ]);
+  }
+}
+
+/// Rappel du partage entre téléphones qui tourne en arrière-plan.
+class _SharingBanner extends StatelessWidget {
+  const _SharingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = AppScope.of(context).host;
+    final online = host.guestOnline;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: FtsCard(
+        onTap: () => openPhoneShare(context),
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        child: Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: online ? C.successSoft : C.primarySoft, borderRadius: BorderRadius.circular(kRadius)),
+            child: Icon(Icons.wifi_tethering, size: 20, color: online ? C.success : C.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Partage actif', style: T.h),
+              Text(
+                host.receiving.isNotEmpty
+                    ? 'Réception en cours…'
+                    : online
+                        ? 'Connecté à ${host.guestName ?? 'un téléphone'}'
+                        : "En attente de l'autre téléphone",
+                style: T.sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ]),
+          ),
+          TextButton(
+            onPressed: () => host.stop(),
+            style: TextButton.styleFrom(foregroundColor: C.danger),
+            child: const Text('Arrêter'),
+          ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -47,9 +99,9 @@ class _NotConnected extends StatelessWidget {
                 child: const Icon(Icons.computer_outlined, color: C.ink2),
               ),
               const SizedBox(height: 14),
-              const Text('Aucun PC connecté', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const Text('Aucun appareil connecté', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              const Text('Connectez-vous à votre ordinateur pour échanger des fichiers.',
+              const Text('Connectez-vous à votre ordinateur, ou à un autre téléphone, pour échanger des fichiers.',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.muted)),
               const SizedBox(height: 18),
               const Divider(),
@@ -75,6 +127,8 @@ class _NotConnected extends StatelessWidget {
                 ),
             ]),
           ),
+          const SizedBox(height: 12),
+          const _PhoneCard(),
         ]),
       ),
       Container(
@@ -82,10 +136,17 @@ class _NotConnected extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         child: Column(children: [
           PrimaryButton(
-            label: busy ? 'Connexion…' : 'Scanner le QR code du PC',
+            label: busy ? 'Connexion…' : 'Scanner un QR code',
             icon: Icons.qr_code_scanner,
             busy: busy,
             onPressed: () => openScanner(context),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: busy ? null : () => openPhoneShare(context),
+            icon: const Icon(Icons.smartphone_outlined, size: 20),
+            label: const Text('Partager avec un téléphone'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           ),
           TextButton(
             onPressed: busy ? null : () => showManualEntry(context),
@@ -116,7 +177,7 @@ class _Connected extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: C.successSoft, borderRadius: BorderRadius.circular(kRadius)),
-              child: const Icon(Icons.computer_outlined, color: C.success, size: 20),
+              child: Icon(app.isPhone ? Icons.smartphone_outlined : Icons.computer_outlined, color: C.success, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -136,7 +197,7 @@ class _Connected extends StatelessWidget {
             child: _Quick(
               icon: Icons.upload_outlined,
               title: 'Envoyer',
-              sub: 'Vers le PC',
+              sub: app.isPhone ? 'Vers le téléphone' : 'Vers le PC',
               onTap: () => Shell.goTo(context, 2),
             ),
           ),
@@ -170,7 +231,7 @@ class _Connected extends StatelessWidget {
             for (final f in recent)
               SessionFileRow(
                 file: f,
-                subtitle: '${fmtSize(f.size)} · ${f.fromPc ? 'du PC' : 'envoyé'}',
+                subtitle: '${fmtSize(f.size)} · ${f.fromPc ? app.fromPeer : 'envoyé'}',
                 trailing: f.fromPc && !app.isDownloaded(f)
                     ? const Padding(padding: EdgeInsets.only(right: 6), child: FtsBadge('Nouveau', tone: BadgeTone.info))
                     : null,
@@ -203,6 +264,43 @@ class _Quick extends StatelessWidget {
           const SizedBox(height: 10),
           Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
           Text(sub, style: T.sub),
+        ]),
+      );
+}
+
+/// Mode d'emploi du partage entre deux téléphones.
+class _PhoneCard extends StatelessWidget {
+  const _PhoneCard();
+
+  @override
+  Widget build(BuildContext context) => FtsCard(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.smartphone_outlined, size: 20, color: C.primary),
+            SizedBox(width: 8),
+            Text('Entre deux téléphones', style: T.h),
+          ]),
+          const SizedBox(height: 12),
+          for (final (i, s) in const [
+            'Sur un téléphone, touchez « Partager avec un téléphone »',
+            'Sur l\'autre, touchez « Scanner un QR code »',
+            'Même WiFi, ou point d\'accès de l\'un des deux : sans données mobiles',
+          ].indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.borderStrong)),
+                  child: Text('${i + 1}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(s, style: const TextStyle(fontSize: 13, color: C.ink2))),
+              ]),
+            ),
         ]),
       );
 }

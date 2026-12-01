@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/api.dart';
+import '../core/phone_host.dart';
 import '../core/storage.dart';
 
 enum ConnStatus { disconnected, connecting, connected }
@@ -38,6 +39,10 @@ class UploadTask {
 class AppState extends ChangeNotifier {
   final FtsApi api = FtsApi();
 
+  /// Partage entre téléphones, côté hôte. Vit aussi longtemps que l'app :
+  /// le partage continue quand on quitte son écran (service Android).
+  final PhoneHost host = PhoneHost();
+
   // ------------------------------------------------------------ Connexion
   ConnStatus status = ConnStatus.disconnected;
   bool realtime = false;
@@ -65,27 +70,32 @@ class AppState extends ChangeNotifier {
     status = ConnStatus.connecting;
     notifyListeners();
     try {
-      final p = await api.pair(input);
+      final p = await api.pair(input, device: DeviceStorage.deviceName);
       hostName = p.hostName;
       status = ConnStatus.connected;
       downloaded.clear();
       uploads.clear();
       notifyListeners();
-      api.connectSocket(
-        device: DeviceStorage.deviceName,
-        onFiles: (f) {
-          files = f;
-          notifyListeners();
-        },
-        onNewFile: (f) {
-          if (f.fromPc) _notify('Nouveau fichier du PC : ${f.name}');
-        },
-        onExpired: () => _expire(),
-        onConnection: (ok) {
-          realtime = ok;
-          notifyListeners();
-        },
-      );
+      if (p.isPhone) {
+        // Le téléphone hôte n'a pas de Socket.IO : on interroge sa liste.
+        _startPolling();
+      } else {
+        api.connectSocket(
+          device: DeviceStorage.deviceName,
+          onFiles: (f) {
+            files = f;
+            notifyListeners();
+          },
+          onNewFile: (f) {
+            if (f.fromPc) _notify('Nouveau fichier $fromPeer : ${f.name}');
+          },
+          onExpired: () => _expire(),
+          onConnection: (ok) {
+            realtime = ok;
+            notifyListeners();
+          },
+        );
+      }
       await refresh();
       return null;
     } on ApiException catch (e) {
@@ -99,7 +109,56 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Connecté à un autre téléphone (partage entre téléphones).
+  bool get isPhone => api.isPhone;
+
+  /// « le PC » / « le téléphone », « du PC » / « du téléphone ».
+  String get peer => api.peer;
+  String get fromPeer => isPhone ? 'du téléphone' : 'du PC';
+
+  // ------------------------------------------------------------ Interrogation
+  Timer? _poll;
+  int _pollFailures = 0;
+
+  void _startPolling() {
+    _poll?.cancel();
+    _pollFailures = 0;
+    realtime = true;
+    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _pollOnce());
+  }
+
+  Future<void> _pollOnce() async {
+    if (!connected) return;
+    try {
+      final before = files.map((f) => f.id).toSet();
+      final list = await api.listFiles();
+      final fresh = list.where((f) => f.fromPc && !before.contains(f.id)).toList();
+      files = list;
+      _pollFailures = 0;
+      realtime = true;
+      if (fresh.isNotEmpty) {
+        _notify(fresh.length == 1
+            ? 'Nouveau fichier du téléphone : ${fresh.first.name}'
+            : '${fresh.length} nouveaux fichiers du téléphone');
+      } else {
+        notifyListeners();
+      }
+    } catch (e) {
+      if (_handle(e)) return;
+      _pollFailures++;
+      realtime = false;
+      notifyListeners();
+      // ~20 s sans réponse : l'hôte a fermé l'écran de partage.
+      if (_pollFailures >= 10) {
+        disconnect();
+        _notify("L'autre téléphone a arrêté le partage.", error: true);
+      }
+    }
+  }
+
   void disconnect() {
+    _poll?.cancel();
+    _poll = null;
     for (final u in uploads) {
       u.cancel?.cancel();
     }
@@ -112,8 +171,9 @@ class AppState extends ChangeNotifier {
 
   void _expire() {
     if (!connected) return;
+    final who = peer; // disconnect() remet api.isPhone à faux
     disconnect();
-    _notify('Session expirée. Scannez à nouveau le QR code affiché sur le PC.', error: true);
+    _notify('Session expirée. Scannez à nouveau le QR code affiché sur $who.', error: true);
   }
 
   /// Toute erreur 401 signifie que la session a été réinitialisée côté PC.
@@ -284,7 +344,7 @@ class AppState extends ChangeNotifier {
       }
       final failed = failedUploads.length;
       if (connected && activeUploads.isEmpty && uploads.isNotEmpty) {
-        _notify('Fichiers envoyés au PC.');
+        _notify('Fichiers envoyés ${isPhone ? 'au téléphone' : 'au PC'}.');
       } else if (failed > 0 && activeUploads.every((u) => u.status == UploadStatus.failed)) {
         _notify('$failed envoi${failed > 1 ? 's ont' : ' a'} échoué.', error: true);
       }
@@ -295,6 +355,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _poll?.cancel();
     api.reset();
     super.dispose();
   }

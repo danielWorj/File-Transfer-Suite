@@ -173,9 +173,9 @@ Future<void> openSettings(BuildContext context) async {
           const SizedBox(height: 16),
           FtsListCard(children: [
             FileRow(
-              leading: const Icon(Icons.computer_outlined, color: C.ink2),
-              title: app.connected ? app.hostName : 'Aucun PC connecté',
-              subtitle: app.connected ? app.address : 'Scannez le QR code affiché sur le PC',
+              leading: Icon(app.isPhone ? Icons.smartphone_outlined : Icons.computer_outlined, color: C.ink2),
+              title: app.connected ? app.hostName : 'Aucun appareil connecté',
+              subtitle: app.connected ? app.address : 'Scannez le QR code du PC ou d\'un autre téléphone',
               trailing: app.connected
                   ? TextButton(
                       onPressed: () {
