@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../core/theme.dart';
 import '../state/app_state.dart';
@@ -14,20 +15,87 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
-class _ScanScreenState extends State<ScanScreen> {
+enum _Cam { checking, granted, denied, blocked }
+
+class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
+  // Démarrage piloté par l'écran (et non automatique) : la caméra n'est
+  // ouverte qu'une fois l'autorisation confirmée, et relancée au retour
+  // dans l'application (paramètres Android, écran verrouillé…).
   final _scanner = MobileScannerController(
+    autoStart: false,
     detectionSpeed: DetectionSpeed.noDuplicates,
     formats: const [BarcodeFormat.qrCode],
   );
+  _Cam _cam = _Cam.checking;
   bool _busy = false;
   bool _torch = false;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _ensurePermission();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scanner.dispose();
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        // Retour des paramètres : l'autorisation a pu changer.
+        _ensurePermission();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+        _scanner.stop();
+      default:
+        break;
+    }
+  }
+
+  Future<void> _ensurePermission() async {
+    var status = await Permission.camera.status;
+    if (!status.isGranted && !status.isPermanentlyDenied) {
+      status = await Permission.camera.request();
+    }
+    if (!mounted) return;
+    setState(() => _cam = status.isGranted
+        ? _Cam.granted
+        : status.isPermanentlyDenied
+            ? _Cam.blocked
+            : _Cam.denied);
+    if (status.isGranted) await _startCamera();
+  }
+
+  Future<void> _startCamera() async {
+    try {
+      await _scanner.start();
+    } catch (_) {
+      // L'erreur est exposée par le contrôleur et affichée par errorBuilder.
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _retry() async {
+    await _scanner.stop();
+    await _startCamera();
+  }
+
+  /// Message lisible selon l'erreur réelle remontée par la caméra.
+  String _cameraMessage(MobileScannerException e) => switch (e.errorCode) {
+        MobileScannerErrorCode.permissionDenied => "L'accès à la caméra est refusé.",
+        MobileScannerErrorCode.unsupported => 'Aucune caméra compatible sur cet appareil.',
+        MobileScannerErrorCode.controllerAlreadyInitialized ||
+        MobileScannerErrorCode.controllerInitializing =>
+          'La caméra démarre…',
+        _ => 'La caméra n\'a pas pu démarrer.',
+      };
 
   Future<void> _connect(String raw) async {
     if (_busy) return;
@@ -85,23 +153,37 @@ class _ScanScreenState extends State<ScanScreen> {
                       Positioned.fill(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(2),
-                          child: MobileScanner(
-                            controller: _scanner,
-                            onDetect: (capture) {
-                              final raw = capture.barcodes.firstOrNull?.rawValue;
-                              if (raw != null && raw.isNotEmpty) _connect(raw);
-                            },
-                            errorBuilder: (ctx, error) => Container(
-                              color: Colors.black,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.all(20),
-                              child: const Text(
-                                "Caméra indisponible. Autorisez l'accès à la caméra dans les paramètres, ou saisissez l'adresse.",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.white70, fontSize: 13),
+                          child: switch (_cam) {
+                            _Cam.checking => const ColoredBox(
+                                color: Colors.black,
+                                child: Center(child: CircularProgressIndicator(color: Colors.white)),
                               ),
-                            ),
-                          ),
+                            _Cam.denied => _CameraProblem(
+                                message: "SenIci a besoin de la caméra pour scanner le QR code.",
+                                action: 'Autoriser la caméra',
+                                onAction: _ensurePermission,
+                              ),
+                            _Cam.blocked => const _CameraProblem(
+                                message: "L'accès à la caméra est bloqué. Activez-le dans les paramètres de SenIci.",
+                                action: 'Ouvrir les paramètres',
+                                onAction: openAppSettings,
+                              ),
+                            _Cam.granted => MobileScanner(
+                                controller: _scanner,
+                                onDetect: (capture) {
+                                  final raw = capture.barcodes.firstOrNull?.rawValue;
+                                  if (raw != null && raw.isNotEmpty) _connect(raw);
+                                },
+                                errorBuilder: (ctx, error) => _CameraProblem(
+                                  message: _cameraMessage(error),
+                                  // Code technique affiché pour le diagnostic.
+                                  detail: '${error.errorCode.name}'
+                                      '${error.errorDetails?.message != null ? ' — ${error.errorDetails!.message}' : ''}',
+                                  action: 'Réessayer',
+                                  onAction: _retry,
+                                ),
+                              ),
+                          },
                         ),
                       ),
                       const Positioned.fill(child: CustomPaint(painter: _FramePainter())),
@@ -153,6 +235,42 @@ class _ScanScreenState extends State<ScanScreen> {
       ),
     );
   }
+}
+
+/// Message d'erreur caméra avec une action (réessayer, autoriser…).
+class _CameraProblem extends StatelessWidget {
+  const _CameraProblem({required this.message, required this.action, required this.onAction, this.detail});
+  final String message;
+  final String? detail;
+  final String action;
+  final Future<void> Function() onAction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: Colors.black,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(18),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.no_photography_outlined, color: Colors.white54, size: 30),
+          const SizedBox(height: 10),
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          if (detail != null) ...[
+            const SizedBox(height: 6),
+            Text(detail!, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white38, fontSize: 10.5, fontFamily: 'monospace')),
+          ],
+          const SizedBox(height: 14),
+          OutlinedButton(
+            onPressed: onAction,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white38),
+              minimumSize: const Size(0, 38),
+            ),
+            child: Text(action),
+          ),
+        ]),
+      );
 }
 
 class _FramePainter extends CustomPainter {
