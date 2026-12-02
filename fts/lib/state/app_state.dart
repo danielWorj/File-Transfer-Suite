@@ -70,7 +70,7 @@ class AppState extends ChangeNotifier {
     status = ConnStatus.connecting;
     notifyListeners();
     try {
-      final p = await api.pair(input, device: DeviceStorage.deviceName);
+      final p = await api.pair(input, device: DeviceStorage.deviceName, deviceId: DeviceStorage.installId);
       hostName = p.hostName;
       status = ConnStatus.connected;
       downloaded.clear();

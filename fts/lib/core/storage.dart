@@ -3,6 +3,7 @@
 library;
 
 import 'dart:io';
+import 'dart:math';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -23,7 +24,26 @@ class DeviceStorage {
 
   static const internalRoot = '/storage/emulated/0';
 
+  /// Identifiant aléatoire propre à cette installation (fichier privé de
+  /// l'app) : un hôte reconnaît ainsi un téléphone qui rescanne son QR.
+  static String installId = '';
+
+  static Future<void> _loadInstallId() async {
+    try {
+      final f = File('${(await getApplicationSupportDirectory()).path}/install_id');
+      if (await f.exists()) {
+        installId = (await f.readAsString()).trim();
+      }
+      if (installId.isEmpty) {
+        final r = Random.secure();
+        installId = List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+        await f.writeAsString(installId);
+      }
+    } catch (_) {}
+  }
+
   static Future<void> init() async {
+    await _loadInstallId();
     if (!Platform.isAndroid) return;
     try {
       final info = await DeviceInfoPlugin().androidInfo;

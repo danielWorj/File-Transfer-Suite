@@ -94,7 +94,7 @@ class FtsApi {
 
   /// Accepte l'URL du QR code (`http://IP:PORT/app/?token=...`) ou une
   /// adresse saisie à la main (`192.168.1.20:8443`).
-  Future<Pairing> pair(String input, {String device = ''}) async {
+  Future<Pairing> pair(String input, {String device = '', String deviceId = ''}) async {
     var raw = input.trim();
     if (raw.isEmpty) throw ApiException('Adresse vide.');
     if (!raw.contains('://')) raw = 'http://$raw';
@@ -120,7 +120,7 @@ class FtsApi {
     final res = await _guard(() => _dio.post(
           '$origin/api/pair',
           data: {'token': tk},
-          options: Options(contentType: Headers.jsonContentType, headers: {'X-Device': device}),
+          options: Options(contentType: Headers.jsonContentType, headers: {'X-Device': device, 'X-Device-Id': deviceId}),
         ));
     if (res.statusCode == 401) {
       throw ApiException('Code expiré. Scannez le nouveau QR code affiché sur .', statusCode: 401);
@@ -128,6 +128,9 @@ class FtsApi {
     if (res.statusCode != 200) {
       throw ApiException('Connexion refusée par  (${res.statusCode}).');
     }
+    // Un téléphone hôte attribue un jeton propre à chaque invité.
+    final personal = res.data is Map ? '${res.data['token'] ?? ''}' : '';
+    if (personal.isNotEmpty) tk = personal;
     baseUrl = origin;
     token = tk;
     isPhone = phone;

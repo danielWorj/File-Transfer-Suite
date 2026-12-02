@@ -57,11 +57,7 @@ class _SharingBanner extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Partage actif', style: T.h),
               Text(
-                host.receiving.isNotEmpty
-                    ? 'Réception en cours…'
-                    : online
-                        ? 'Connecté à ${host.guestName ?? 'un téléphone'}'
-                        : "En attente de l'autre téléphone",
+                host.statusText,
                 style: T.sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -145,7 +141,7 @@ class _NotConnected extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: busy ? null : () => openPhoneShare(context),
             icon: const Icon(Icons.smartphone_outlined, size: 20),
-            label: const Text('Partager avec un téléphone'),
+            label: const Text('Partager avec des téléphones'),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           ),
           TextButton(
@@ -279,13 +275,13 @@ class _PhoneCard extends StatelessWidget {
           const Row(children: [
             Icon(Icons.smartphone_outlined, size: 20, color: C.primary),
             SizedBox(width: 8),
-            Text('Entre deux téléphones', style: T.h),
+            Text('Entre téléphones', style: T.h),
           ]),
           const SizedBox(height: 12),
           for (final (i, s) in const [
-            'Sur un téléphone, touchez « Partager avec un téléphone »',
-            'Sur l\'autre, touchez « Scanner un QR code »',
-            'Même WiFi, ou point d\'accès de l\'un des deux : sans données mobiles',
+            'Sur un téléphone, touchez « Partager avec des téléphones »',
+            'Sur les autres, touchez « Scanner un QR code » : toute une classe peut recevoir un cours',
+            'Même WiFi, ou point d\'accès du premier téléphone : sans données mobiles',
           ].indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

@@ -104,11 +104,13 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
     if (res == null || !mounted) return;
     final files = res.files.where((f) => f.path != null).map((f) => File(f.path!)).toList();
     _host.share(files);
-    if (files.isNotEmpty) {
-      showToast(context, _host.guestOnline
-          ? '${files.length} fichier${files.length > 1 ? 's' : ''} disponible${files.length > 1 ? 's' : ''} sur l\'autre téléphone'
-          : 'Fichiers prêts : ils apparaîtront sur l\'autre téléphone dès sa connexion.');
-    }
+    if (files.isEmpty) return;
+    final n = _host.onlineGuests.length;
+    showToast(
+        context,
+        n == 0
+            ? 'Fichiers prêts : ils apparaîtront sur chaque téléphone qui se connecte.'
+            : '${files.length > 1 ? 'Fichiers disponibles' : 'Fichier disponible'} sur $n téléphone${n > 1 ? 's' : ''}.');
   }
 
   Future<void> _stopSharing() async {
@@ -120,11 +122,12 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
   }
 
   Future<bool> _confirmStop() async {
+    final n = _host.onlineGuests.length;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Arrêter le partage ?'),
-        content: const Text("L'autre téléphone sera déconnecté."),
+        content: Text(n > 1 ? 'Les $n téléphones connectés seront déconnectés.' : "L'autre téléphone sera déconnecté."),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Continuer')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Arrêter')),
@@ -137,31 +140,31 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        body: SafeArea(
-          child: Column(children: [
-            Container(
-              color: C.bg,
-              padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
-              child: Row(children: [
-                IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
-                const SizedBox(width: 4),
-                const Expanded(child: Text('Partager avec un téléphone', style: T.title, overflow: TextOverflow.ellipsis)),
-              ]),
-            ),
-            Expanded(child: _body()),
-            if (_host.running)
-              ActionBar(children: [
-                OutlinedButton(
-                  onPressed: _stopSharing,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: C.danger),
-                  child: const Text('Arrêter'),
-                ),
-                Expanded(
-                  child: PrimaryButton(label: 'Envoyer des fichiers', icon: Icons.upload_outlined, onPressed: _pick),
-                ),
-              ]),
-          ]),
-        ),
+      body: SafeArea(
+        child: Column(children: [
+          Container(
+            color: C.bg,
+            padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
+            child: Row(children: [
+              IconButton(onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
+              const SizedBox(width: 4),
+              const Expanded(child: Text('Partager avec des téléphones', style: T.title, overflow: TextOverflow.ellipsis)),
+            ]),
+          ),
+          Expanded(child: _body()),
+          if (_host.running)
+            ActionBar(children: [
+              OutlinedButton(
+                onPressed: _stopSharing,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: C.danger),
+                child: const Text('Arrêter'),
+              ),
+              Expanded(
+                child: PrimaryButton(label: 'Envoyer des fichiers', icon: Icons.upload_outlined, onPressed: _pick),
+              ),
+            ]),
+        ]),
+      ),
     );
   }
 
@@ -178,37 +181,63 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
       ]);
     }
 
-    final online = _host.guestOnline;
-    final files = _host.files;
+    final online = _host.onlineGuests;
+    final shared = _host.files.where((f) => f.toGuest).toList();
+    final received = _host.received;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      // Le QR reste affiché : d'autres téléphones peuvent rejoindre à tout moment.
       FtsCard(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
         child: Column(children: [
-          if (online)
-            _Connected(name: _host.guestName ?? 'Téléphone invité')
-          else ...[
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: C.border),
-                borderRadius: BorderRadius.circular(kRadius),
-              ),
-              child: QrImageView(data: _host.pairingUrl, size: 200, padding: EdgeInsets.zero),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: C.border),
+              borderRadius: BorderRadius.circular(kRadius),
             ),
-            const SizedBox(height: 14),
-            const Text('Sur l\'autre téléphone, ouvrez SenIci et touchez « Scanner un QR code ».',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.ink2)),
-            const SizedBox(height: 6),
-            SelectableText('${_host.address}/?token=${_host.token}', textAlign: TextAlign.center, style: T.mono),
-            const SizedBox(height: 12),
-            const FtsBadge('En attente de connexion', tone: BadgeTone.neutral, dot: true),
-          ],
+            child: QrImageView(data: _host.pairingUrl, size: online.isEmpty ? 200 : 150, padding: EdgeInsets.zero),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+              'Sur les autres téléphones, ouvrez SenIci et touchez « Scanner un QR code ». '
+              'Plusieurs téléphones peuvent se connecter.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: C.ink2)),
+          const SizedBox(height: 6),
+          SelectableText('${_host.address}/?token=${_host.token}', textAlign: TextAlign.center, style: T.mono),
+          const SizedBox(height: 12),
+          online.isEmpty
+              ? const FtsBadge('En attente de téléphones', tone: BadgeTone.neutral, dot: true)
+              : FtsBadge('${online.length} connecté${online.length > 1 ? 's' : ''}', tone: BadgeTone.ok, dot: true),
         ]),
       ),
-      if (!online) ...[
+      if (online.isEmpty) ...[
         const SizedBox(height: 10),
         const _Tip(),
+      ] else ...[
+        const SizedBox(height: 16),
+        SectionLabel('Connectés · ${online.length}'),
+        const SizedBox(height: 8),
+        FtsListCard(children: [
+          for (final g in online)
+            FileRow(
+              leading: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: C.successSoft, borderRadius: BorderRadius.circular(kRadius)),
+                child: const Icon(Icons.smartphone_outlined, color: C.success, size: 20),
+              ),
+              title: g.name,
+              subtitle: shared.isEmpty
+                  ? 'Connecté'
+                  : 'A reçu ${shared.where((f) => f.receivedBy.contains(g.id)).length} sur ${shared.length}',
+            ),
+        ]),
+        const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text('Vous pouvez quitter cet écran : le partage continue.', style: T.sub),
+        ),
       ],
       for (final e in _host.receiving.entries) ...[
         const SizedBox(height: 10),
@@ -221,52 +250,55 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
         ),
       ],
       const SizedBox(height: 16),
-      SectionLabel('Échanges · ${files.length}'),
+      SectionLabel('Partagés · ${shared.length}'),
       const SizedBox(height: 8),
-      if (files.isEmpty)
+      if (shared.isEmpty)
         const EmptyState(
-          icon: Icons.swap_horiz,
-          title: 'Aucun fichier pour l\'instant',
-          text: 'Les fichiers reçus sont enregistrés dans Téléchargements/SenIci.',
+          icon: Icons.co_present_outlined,
+          title: 'Rien de partagé pour l\'instant',
+          text: 'Touchez « Envoyer des fichiers » : un cours ou un TP partagé ici arrive sur tous les téléphones connectés.',
         )
       else
         FtsListCard(children: [
-          for (final f in files)
+          for (final f in shared)
             FileRow(
               leading: TypeTile(name: f.name, mime: f.mimeType),
               title: f.name,
-              subtitle: '${fmtSize(f.size)} · ${f.toGuest ? 'envoyé' : 'reçu · ${DeviceStorage.prettyPath(f.path.substring(0, f.path.lastIndexOf('/')))}'}',
-              trailing: f.toGuest
-                  ? const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.north_east, size: 18, color: C.muted))
-                  : const Padding(padding: EdgeInsets.only(right: 6), child: FtsBadge('Reçu', tone: BadgeTone.ok)),
+              // Sur : les connectés + ceux déjà partis après l'avoir reçu.
+              subtitle: () {
+                final total = {...online.map((g) => g.id), ...f.receivedBy}.length;
+                return '${fmtSize(f.size)} · reçu par ${f.receivedBy.length}${total > 0 ? ' sur $total' : ''}';
+              }(),
+              trailing: IconButton(
+                tooltip: 'Ne plus partager',
+                onPressed: () => _host.unshare(f),
+                icon: const Icon(Icons.close, size: 20, color: C.muted),
+              ),
               onTap: () => OpenFilex.open(f.path),
             ),
         ]),
+      if (received.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        SectionLabel('Reçus · ${received.length}'),
+        const SizedBox(height: 8),
+        FtsListCard(children: [
+          for (final f in received)
+            FileRow(
+              leading: TypeTile(name: f.name, mime: f.mimeType),
+              title: f.name,
+              subtitle: '${fmtSize(f.size)} · de ${f.source}',
+              trailing: const Padding(padding: EdgeInsets.only(right: 6), child: FtsBadge('Reçu', tone: BadgeTone.ok)),
+              onTap: () => OpenFilex.open(f.path),
+            ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text('Enregistrés dans ${DeviceStorage.prettyPath(received.first.path.substring(0, received.first.path.lastIndexOf('/')))}',
+              style: T.sub),
+        ),
+      ],
     ]);
   }
-}
-
-class _Connected extends StatelessWidget {
-  const _Connected({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: C.successSoft, borderRadius: BorderRadius.circular(kRadius)),
-          child: const Icon(Icons.smartphone_outlined, color: C.success, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-            const Text('Vous pouvez quitter cet écran : le partage continue.', style: T.sub),
-          ]),
-        ),
-        const FtsBadge('Connecté', tone: BadgeTone.ok, dot: true),
-      ]);
 }
 
 class _Tip extends StatelessWidget {
@@ -280,8 +312,8 @@ class _Tip extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              "Pas de WiFi ? Activez le point d'accès mobile de ce téléphone et connectez l'autre dessus. "
-              "Le transfert ne consomme pas de données mobiles.",
+              "Pas de WiFi ? Activez le point d'accès mobile de ce téléphone et connectez les autres dessus "
+              "(une dizaine de téléphones au maximum selon les modèles). Le transfert ne consomme pas de données mobiles.",
               style: TextStyle(fontSize: 13, color: C.ink2),
             ),
           ),

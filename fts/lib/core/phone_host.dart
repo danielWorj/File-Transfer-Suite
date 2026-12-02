@@ -1,7 +1,12 @@
 /// Mode « hôte » du partage entre téléphones : ce téléphone joue le rôle du
 /// PC. Il expose la même API HTTP que le serveur SenIci du PC (ping, pair,
-/// files, upload, download), si bien que le téléphone invité utilise son
-/// client habituel sans modification.
+/// files, upload, download), si bien que les téléphones invités utilisent
+/// leur client habituel.
+///
+/// Plusieurs invités peuvent se connecter (diffusion en classe) :
+/// - chacun reçoit son propre jeton à l'appairage ;
+/// - tous voient les fichiers partagés par l'hôte ;
+/// - ce qu'un invité envoie n'est visible que par l'hôte.
 library;
 
 import 'dart:async';
@@ -16,6 +21,22 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'storage.dart';
 
+/// Téléphone invité connecté à l'hôte.
+class Guest {
+  Guest({required this.id, required this.name, required this.installId}) : lastSeen = DateTime.now();
+
+  final String id;
+  String name;
+
+  /// Identifiant d'installation envoyé par l'invité : le même téléphone qui
+  /// rescanne le QR retrouve sa place au lieu d'apparaître deux fois.
+  final String installId;
+  DateTime lastSeen;
+
+  /// Vu dans les 8 dernières secondes (il interroge toutes les 2 s).
+  bool get online => DateTime.now().difference(lastSeen) < const Duration(seconds: 8);
+}
+
 /// Fichier échangé pendant la session de partage.
 class HostedFile {
   HostedFile({
@@ -26,6 +47,7 @@ class HostedFile {
     required this.path,
     required this.toGuest,
     required this.source,
+    this.ownerId,
   }) : at = DateTime.now();
 
   final String id;
@@ -34,10 +56,16 @@ class HostedFile {
   final String mimeType;
   final String path;
 
-  /// Vrai : envoyé par ce téléphone à l'invité. Faux : reçu de l'invité.
+  /// Vrai : partagé par ce téléphone avec les invités. Faux : reçu d'un invité.
   final bool toGuest;
   final String source;
   final DateTime at;
+
+  /// Invité qui a envoyé le fichier (null pour les fichiers de l'hôte).
+  final String? ownerId;
+
+  /// Invités qui ont téléchargé ce fichier partagé.
+  final Set<String> receivedBy = {};
 
   /// Même format que le serveur du PC. Côté invité, « pc-to-mobile »
   /// signifie « reçu de l'hôte ».
@@ -76,25 +104,30 @@ class PhoneHost extends ChangeNotifier {
   String? _notifText;
 
   HttpServer? _server;
+
+  /// Code du QR : sert uniquement à l'appairage.
   String token = '';
   String? ip;
   int port = defaultPort;
-
-  /// Nom de l'appareil invité (dès qu'il s'est appairé).
-  String? guestName;
-  DateTime? _lastSeen;
   Timer? _presence;
+
+  /// Jeton de session → invité.
+  final Map<String, Guest> _guests = {};
 
   final List<HostedFile> files = [];
 
-  /// Réceptions en cours : nom → progression (0..1, ou null si inconnue).
+  /// Réceptions en cours : « fichier — invité » → progression (0..1 ou null).
   final Map<String, double?> receiving = {};
 
   bool get running => _server != null;
 
-  /// Invité vu dans les 8 dernières secondes (il interroge toutes les 2 s).
-  bool get guestOnline =>
-      guestName != null && _lastSeen != null && DateTime.now().difference(_lastSeen!) < const Duration(seconds: 8);
+  /// Invités actuellement connectés, par ordre d'arrivée.
+  List<Guest> get onlineGuests => _guests.values.where((g) => g.online).toList();
+
+  /// Nombre d'invités venus pendant la session (connectés ou non).
+  int get guestCount => _guests.length;
+
+  bool get guestOnline => _guests.values.any((g) => g.online);
 
   String get address => '$ip:$port';
 
@@ -110,7 +143,7 @@ class PhoneHost extends ChangeNotifier {
     if (running) return null;
     ip = await localIp();
     if (ip == null) {
-      return "Aucun réseau local. Activez le WiFi, ou le point d'accès mobile de l'un des deux téléphones.";
+      return "Aucun réseau local. Activez le WiFi, ou le point d'accès mobile de ce téléphone.";
     }
     token = _randomToken();
     try {
@@ -136,7 +169,7 @@ class PhoneHost extends ChangeNotifier {
     try {
       await Permission.notification.request();
     } catch (_) {}
-    _notifText = _statusText;
+    _notifText = statusText;
     try {
       await _native.invokeMethod('start', {'title': _notifTitle, 'text': _notifText});
     } catch (_) {
@@ -146,18 +179,21 @@ class PhoneHost extends ChangeNotifier {
 
   static const _notifTitle = 'SenIci · Partage actif';
 
-  String get _statusText {
+  /// Résumé de l'état (notification, bandeau de l'accueil).
+  String get statusText {
     if (receiving.isNotEmpty) {
       final p = receiving.values.first;
       return 'Réception : ${receiving.keys.first}${p != null ? ' (${(p * 100).round()} %)' : ''}';
     }
-    if (guestOnline) return 'Connecté à ${guestName ?? 'un téléphone'}';
-    return "En attente de l'autre téléphone";
+    final on = onlineGuests;
+    if (on.length == 1) return 'Connecté à ${on.first.name}';
+    if (on.length > 1) return '${on.length} téléphones connectés';
+    return 'En attente de téléphones';
   }
 
   void _syncNotification() {
     if (!running || !Platform.isAndroid) return;
-    final t = _statusText;
+    final t = statusText;
     if (t == _notifText) return;
     _notifText = t;
     _native.invokeMethod('update', {'title': _notifTitle, 'text': t}).catchError((_) => null);
@@ -179,8 +215,7 @@ class PhoneHost extends ChangeNotifier {
     _presence = null;
     await _server?.close(force: true);
     _server = null;
-    guestName = null;
-    _lastSeen = null;
+    _guests.clear();
     receiving.clear();
     files.clear();
     _notifText = null;
@@ -190,7 +225,7 @@ class PhoneHost extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Fichiers que ce téléphone met à disposition de l'invité.
+  /// Fichiers que ce téléphone met à disposition de tous les invités.
   void share(List<File> list) {
     for (final f in list) {
       final name = f.uri.pathSegments.isEmpty ? 'fichier' : Uri.decodeComponent(f.uri.pathSegments.last);
@@ -216,6 +251,12 @@ class PhoneHost extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Retire un fichier partagé : les invités ne le verront plus.
+  void unshare(HostedFile f) {
+    files.remove(f);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _presence?.cancel();
@@ -231,7 +272,7 @@ class PhoneHost extends ChangeNotifier {
       final ifaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
       String? fallback;
       for (final i in ifaces) {
-        // Données mobiles (rmnet, ccmni…) : inutilisables entre deux téléphones.
+        // Données mobiles (rmnet, ccmni…) : inutilisables entre téléphones.
         final n = i.name.toLowerCase();
         if (n.startsWith('rmnet') || n.startsWith('ccmni') || n.startsWith('dummy') || n.startsWith('tun')) continue;
         for (final a in i.addresses) {
@@ -272,15 +313,17 @@ class PhoneHost extends ChangeNotifier {
       if (path == '/api/session') return await _json(req, {'detail': 'Scannez le QR code du téléphone.'}, 404);
       if (path == '/api/pair' && method == 'POST') return await _pair(req);
 
-      if (!_authorized(req)) return await _json(req, {'detail': 'Session expirée. Scannez à nouveau le QR code.'}, 401);
-      _seen();
+      final guest = _guestOf(req);
+      if (guest == null) return await _json(req, {'detail': 'Session expirée. Scannez à nouveau le QR code.'}, 401);
+      _seen(guest);
 
       if (path == '/api/files' && method == 'GET') {
-        return await _json(req, {'files': files.map((f) => f.toJson()).toList()});
+        final mine = files.where((f) => f.toGuest || f.ownerId == guest.id);
+        return await _json(req, {'files': mine.map((f) => f.toJson()).toList()});
       }
-      if (path == '/api/upload' && method == 'POST') return await _upload(req);
+      if (path == '/api/upload' && method == 'POST') return await _upload(req, guest);
       if (path.startsWith('/api/download/') && method == 'GET') {
-        return await _download(req, path.substring('/api/download/'.length));
+        return await _download(req, guest, path.substring('/api/download/'.length));
       }
       return await _json(req, {'detail': 'Introuvable'}, 404);
     } catch (e) {
@@ -290,15 +333,24 @@ class PhoneHost extends ChangeNotifier {
     }
   }
 
-  bool _authorized(HttpRequest req) {
+  /// Invité correspondant au jeton (en-tête Bearer, ou ?token= pour les
+  /// aperçus). Le code du QR seul est accepté pour les anciennes versions de
+  /// l'application, qui ne connaissent pas les jetons par invité.
+  Guest? _guestOf(HttpRequest req) {
     final h = req.headers.value(HttpHeaders.authorizationHeader) ?? '';
     final t = h.startsWith('Bearer ') ? h.substring(7) : (req.uri.queryParameters['token'] ?? '');
-    return t.isNotEmpty && t == token;
+    if (t.isEmpty) return null;
+    final g = _guests[t];
+    if (g != null) return g;
+    if (t == token) {
+      return _guests.putIfAbsent(token, () => Guest(id: 'legacy', name: 'Téléphone invité', installId: ''));
+    }
+    return null;
   }
 
-  void _seen() {
-    final wasOnline = guestOnline;
-    _lastSeen = DateTime.now();
+  void _seen(Guest g) {
+    final wasOnline = g.online;
+    g.lastSeen = DateTime.now();
     if (!wasOnline) notifyListeners();
   }
 
@@ -311,14 +363,32 @@ class PhoneHost extends ChangeNotifier {
     if (tk != token) {
       return _json(req, {'detail': 'Code expiré. Scannez le nouveau QR code affiché sur le téléphone.'}, 401);
     }
-    final ua = req.headers.value('x-device') ?? '';
-    guestName = ua.isNotEmpty ? ua : 'Téléphone invité';
-    _seen();
+    final name = (req.headers.value('x-device') ?? '').trim();
+    final install = (req.headers.value('x-device-id') ?? '').trim();
+
+    // Même téléphone qui rescanne : on reprend sa place (et ses envois).
+    var session = install.isEmpty
+        ? null
+        : _guests.entries.where((e) => e.value.installId == install).map((e) => e.key).firstOrNull;
+    final Guest guest;
+    if (session != null) {
+      guest = _guests[session]!;
+      if (name.isNotEmpty) guest.name = name;
+    } else {
+      session = _randomToken(16);
+      guest = Guest(
+        id: _randomToken(10),
+        name: name.isNotEmpty ? name : 'Téléphone ${_guests.length + 1}',
+        installId: install,
+      );
+      _guests[session] = guest;
+    }
+    _seen(guest);
     notifyListeners();
-    return await _json(req, {'status': 'paired', 'host': DeviceStorage.deviceName});
+    return await _json(req, {'status': 'paired', 'host': DeviceStorage.deviceName, 'token': session});
   }
 
-  Future<void> _upload(HttpRequest req) async {
+  Future<void> _upload(HttpRequest req, Guest guest) async {
     final ct = req.headers.contentType;
     final boundary = ct?.parameters['boundary'];
     if (ct?.mimeType != 'multipart/form-data' || boundary == null) {
@@ -342,10 +412,11 @@ class PhoneHost extends ChangeNotifier {
         continue;
       }
       final name = _safeName(filename);
+      final key = '$name — ${guest.name}';
       final dir = await DeviceStorage.downloadDir();
       final target = await DeviceStorage.uniquePath(dir, name);
       final out = File(target).openWrite();
-      receiving[name] = total > 0 ? 0 : null;
+      receiving[key] = total > 0 ? 0 : null;
       notifyListeners();
       var lastTick = DateTime.now();
       try {
@@ -353,8 +424,8 @@ class PhoneHost extends ChangeNotifier {
           out.add(data);
           if (total > 0 && DateTime.now().difference(lastTick) > const Duration(milliseconds: 200)) {
             lastTick = DateTime.now();
-            receiving[name] = read / total;
-            _seen();
+            receiving[key] = read / total;
+            _seen(guest);
             notifyListeners();
           }
         }
@@ -363,11 +434,11 @@ class PhoneHost extends ChangeNotifier {
         // Envoi annulé ou connexion coupée : on ne garde pas un fichier tronqué.
         await out.close().catchError((_) {});
         await File(target).delete().catchError((_) => File(target));
-        receiving.remove(name);
+        receiving.remove(key);
         notifyListeners();
         rethrow;
       }
-      receiving.remove(name);
+      receiving.remove(key);
       final f = HostedFile(
         id: _randomToken(12),
         name: target.split('/').last,
@@ -375,19 +446,19 @@ class PhoneHost extends ChangeNotifier {
         mimeType: part.headers['content-type'] ?? lookupMimeType(name) ?? 'application/octet-stream',
         path: target,
         toGuest: false,
-        source: fields['source'] ?? guestName ?? '',
+        source: guest.name,
+        ownerId: guest.id,
       );
       files.insert(0, f);
       saved.add(f);
       notifyListeners();
     }
     if (saved.isEmpty) return _json(req, {'detail': 'Aucun fichier fourni'}, 400);
-    if (fields['source']?.isNotEmpty ?? false) guestName = fields['source'];
     return _json(req, {...saved.first.toJson(), 'files': saved.map((f) => f.toJson()).toList()});
   }
 
-  Future<void> _download(HttpRequest req, String id) async {
-    final f = files.where((x) => x.id == id).firstOrNull;
+  Future<void> _download(HttpRequest req, Guest guest, String id) async {
+    final f = files.where((x) => x.id == id && (x.toGuest || x.ownerId == guest.id)).firstOrNull;
     final file = f == null ? null : File(f.path);
     if (f == null || !await file!.exists()) return _json(req, {'detail': 'Fichier introuvable'}, 404);
     final res = req.response;
@@ -399,6 +470,8 @@ class PhoneHost extends ChangeNotifier {
           "${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${Uri.encodeComponent(f.name)}");
     await res.addStream(file.openRead());
     await res.close();
+    // Les miniatures (inline) ne comptent pas comme une réception.
+    if (!inline && f.toGuest && f.receivedBy.add(guest.id)) notifyListeners();
   }
 
   /// Nom de fichier sans chemin ni caractères interdits.
