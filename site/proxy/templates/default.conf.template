@@ -1,0 +1,110 @@
+# Proxy HTTPS de SenIci (variables remplacées au démarrage par l'image nginx).
+#   ${SITE_PORT} → site vitrine React  (${SITE_HOST})
+#   ${BACK_PORT} → backoffice React    (${BACK_HOST}) + API Python
+# Cloudflare (proxy orange) joint ces ports grâce à une « Origin Rule »
+# qui réécrit le port de destination (voir site/README.md).
+
+# IP réelle du visiteur : en-tête de Cloudflare, sinon adresse directe.
+map $http_cf_connecting_ip $client_ip {
+    ""      $remote_addr;
+    default $http_cf_connecting_ip;
+}
+
+ssl_certificate     /etc/nginx/certs/server.crt;
+ssl_certificate_key /etc/nginx/certs/server.key;
+ssl_protocols       TLSv1.2 TLSv1.3;
+ssl_session_cache   shared:SSL:10m;
+server_tokens       off;
+
+upstream senici_api {
+    server api:8000;
+}
+
+# ------------------------------------------------------------------ Site vitrine
+server {
+    listen ${SITE_PORT} ssl;
+    http2 on;
+    server_name ${SITE_HOST} _;
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # Seules ces deux routes de l'API sont exposées sur le site public.
+    location = /api/releases {
+        proxy_pass http://senici_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $client_ip;
+    }
+    location /download/ {
+        proxy_pass http://senici_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $client_ip;
+        proxy_max_temp_file_size 0;   # gros fichiers : envoyés au fil de l'eau
+        proxy_read_timeout 600s;
+    }
+    # Le backoffice n'est pas servi sur le domaine public.
+    location ^~ /admin { return 404; }
+    location ^~ /api/  { return 404; }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location /img/ {
+        expires 7d;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+# ------------------------------------------------------------------ Backoffice
+server {
+    listen ${BACK_PORT} ssl;
+    http2 on;
+    server_name ${BACK_HOST} _;
+
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    # API Python (gestion des .apk et .exe).
+    location /api/ {
+        client_max_body_size 600m;
+        proxy_request_buffering off;   # envoi transmis au fil de l'eau
+        proxy_pass http://senici_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $client_ip;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+    location /download/ {
+        proxy_pass http://senici_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $client_ip;
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 600s;
+    }
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    # Application React du backoffice.
+    location / {
+        try_files $uri /admin/index.html;
+        add_header Cache-Control "no-store";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+}

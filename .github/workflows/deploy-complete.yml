@@ -1,0 +1,168 @@
+# Compilation complète + déploiement de SenIci sur le VPS.
+#
+# 1. build   : compile l'APK Android et l'installateur Windows (workflow build.yml).
+# 2. deploy  : copie le site (site/) sur le VPS dans /opt/smallapp, écrit le .env
+#              à partir des secrets, lance docker compose, puis publie l'APK et
+#              l'.exe dans le backoffice (ils deviennent les versions proposées
+#              sur senici.smallapp.org).
+#
+# Secrets GitHub utilisés :
+#   VPS_HOST, VPS_USER, VPS_SSH_KEY   accès SSH au VPS (comme deploy.yml)
+#   ADMIN_USER, ADMIN_PASSWORD        compte du backoffice
+#   SECRET_KEY        (optionnel)     clé des sessions du backoffice
+#   ORIGIN_CERT, ORIGIN_KEY (optionnels) certificat d'origine Cloudflare
+#                                     (sinon : certificat auto-signé, SSL Cloudflare en « Full »)
+# Variables GitHub (optionnelles) : SENICI_SITE_PORT (15), SENICI_BACK_PORT (17)
+name: Deploy SenIci (complet)
+
+on:
+  push:
+    branches: [v2]
+    paths:
+      - "fts/**"
+      - "desktop/**"
+      - "backend/**"
+      - "installer/**"
+      - "site/**"
+      - ".github/workflows/build.yml"
+      - ".github/workflows/deploy-complete.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publier l'APK et l'.exe compilés dans le backoffice"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-senici
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DIR: /opt/smallapp
+
+jobs:
+  build:
+    name: Compilation (APK + .exe)
+    uses: ./.github/workflows/build.yml
+
+  deploy:
+    name: Déploiement sur le VPS
+    runs-on: ubuntu-latest
+    needs: build
+    # Le site est déployé même si une compilation a échoué : seuls les
+    # fichiers réellement produits sont publiés.
+    if: ${{ !cancelled() }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer l'APK
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: SenIci-Android-APK
+          path: bundle/incoming/android
+
+      - name: Récupérer l'installateur Windows
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: SenIci-Windows-Installateur
+          path: bundle/incoming/windows
+
+      - name: Préparer le paquet
+        id: pack
+        run: |
+          set -euo pipefail
+          # Version : celle de l'application + numéro de compilation (ex. 1.0.0+57).
+          base=$(sed -n 's/^version: *\([0-9][0-9.]*\).*/\1/p' fts/pubspec.yaml | head -1)
+          echo "version=${base:-1.0.0}+${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          cp -r site/. bundle/
+          rm -rf bundle/.env bundle/.env.example bundle/frontend/node_modules bundle/frontend/dist
+          publish="${{ github.event_name == 'push' || inputs.publish }}"
+          if [ "$publish" != "true" ]; then rm -rf bundle/incoming; fi
+          mkdir -p bundle/incoming
+          echo "Contenu publié :"; find bundle/incoming -type f -exec ls -lh {} \;
+          tar czf senici.tgz -C bundle .
+          ls -lh senici.tgz
+
+      - name: Copier sur le VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: senici.tgz
+          target: /tmp/senici-deploy
+
+      - name: Déployer via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          COMMIT: ${{ github.sha }}
+          DEPLOY_DIR: ${{ env.DEPLOY_DIR }}
+          VERSION: ${{ steps.pack.outputs.version }}
+          ADMIN_USER: ${{ secrets.ADMIN_USER }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          ORIGIN_CERT: ${{ secrets.ORIGIN_CERT }}
+          ORIGIN_KEY: ${{ secrets.ORIGIN_KEY }}
+          SITE_PORT: ${{ vars.SENICI_SITE_PORT || '15' }}
+          BACK_PORT: ${{ vars.SENICI_BACK_PORT || '17' }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: COMMIT,DEPLOY_DIR,VERSION,ADMIN_USER,ADMIN_PASSWORD,SECRET_KEY,ORIGIN_CERT,ORIGIN_KEY,SITE_PORT,BACK_PORT
+          command_timeout: 30m
+          script: |
+            set -eu
+            echo "Déploiement SenIci ${VERSION} (${COMMIT})"
+            if [ -z "${ADMIN_USER}" ] || [ -z "${ADMIN_PASSWORD}" ]; then
+              echo "::error::Secrets ADMIN_USER / ADMIN_PASSWORD manquants."; exit 1
+            fi
+            mkdir -p "$DEPLOY_DIR" && cd "$DEPLOY_DIR"
+
+            # Code du site remplacé ; .env, certificats et données conservés.
+            rm -rf frontend api proxy incoming docker-compose.yml .dockerignore
+            tar xzf /tmp/senici-deploy/senici.tgz -C "$DEPLOY_DIR"
+            rm -rf /tmp/senici-deploy
+
+            # .env (valeurs entre apostrophes : pas d'interprétation des caractères spéciaux).
+            umask 077
+            {
+              echo "ADMIN_USER='${ADMIN_USER}'"
+              echo "ADMIN_PASSWORD='${ADMIN_PASSWORD}'"
+              echo "SECRET_KEY='${SECRET_KEY}'"
+              echo "SITE_PORT=${SITE_PORT}"
+              echo "BACK_PORT=${BACK_PORT}"
+              echo "SITE_HOST=senici.smallapp.org"
+              echo "BACK_HOST=senici-back.smallapp.org"
+            } > .env
+            umask 022
+
+            # Certificat d'origine Cloudflare, s'il est fourni.
+            mkdir -p certs
+            if [ -n "${ORIGIN_CERT}" ] && [ -n "${ORIGIN_KEY}" ]; then
+              printf '%s\n' "${ORIGIN_CERT}" > certs/origin.pem
+              printf '%s\n' "${ORIGIN_KEY}" > certs/origin.key
+              chmod 600 certs/origin.key
+            fi
+
+            docker compose up -d --build --remove-orphans --wait --wait-timeout 180
+            docker image prune -f >/dev/null
+
+            # Publication des fichiers compilés (deviennent les versions du site).
+            apk=$(find incoming/android -name '*.apk' 2>/dev/null | head -1 || true)
+            exe=$(find incoming/windows -name '*.exe' 2>/dev/null | head -1 || true)
+            if [ -n "$apk" ]; then
+              docker compose exec -T api python manage.py publish --platform android --version "$VERSION" --file "/$apk"
+            fi
+            if [ -n "$exe" ]; then
+              docker compose exec -T api python manage.py publish --platform windows --version "$VERSION" --file "/$exe"
+            fi
+            rm -rf incoming/*
+
+            # Vérifications.
+            curl -fsSk "https://127.0.0.1:${SITE_PORT}/" -o /dev/null && echo "Site : OK (port ${SITE_PORT})"
+            curl -fsSk "https://127.0.0.1:${SITE_PORT}/api/releases" && echo
+            curl -fsSk "https://127.0.0.1:${BACK_PORT}/login" -o /dev/null && echo "Backoffice : OK (port ${BACK_PORT})"
+            docker compose exec -T api python manage.py list

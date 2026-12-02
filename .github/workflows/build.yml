@@ -3,12 +3,16 @@
 # Résultats : onglet Actions > dernier run > section « Artifacts ».
 name: Build SenIci
 
-# Déclenchement du workflow : push sur main ou v2, ou déclenchement manuel.
+# Déclenchement du workflow : push sur main, déclenchement manuel, ou appel
+# par deploy-complete.yml (qui compile puis déploie à chaque push sur v2 :
+# v2 n'est plus listée ici pour éviter de tout compiler deux fois).
 on:
   push:
-    branches: [main, v2] # Après un push sur main ou v2, le workflow se déclenche automatiquement.
+    branches: [main] # Après un push sur main, le workflow se déclenche automatiquement.
   # Déclenchement manuel du workflow (onglet Actions > Build SenIci > Run workflow)
   workflow_dispatch:
+  # Appelé par deploy-complete.yml (compilation avant déploiement).
+  workflow_call:
 
 env:
   FLUTTER_VERSION: "3.47.6" # Version de Flutter utilisée pour compiler l'application de bureau et l'APK Android.

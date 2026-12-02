@@ -1,0 +1,44 @@
+# SenIci — site vitrine et backoffice (React) + API de gestion des .apk/.exe (Python).
+# Déploiement : /opt/smallapp sur le VPS (voir .github/workflows/deploy-complete.yml).
+# Variables : fichier .env à côté de ce fichier (voir .env.example).
+name: senici
+
+services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      ADMIN_USER: ${ADMIN_USER:?ADMIN_USER manquant}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant}
+      SECRET_KEY: ${SECRET_KEY:-}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-600}
+    volumes:
+      - senici-data:/data          # base SQLite + .apk/.exe publiés
+      - ./incoming:/incoming:ro    # fichiers déposés par la CI avant publication
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  proxy:
+    build:
+      context: .
+      dockerfile: proxy/Dockerfile   # compile aussi le front React
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SITE_PORT: ${SITE_PORT:-15}
+      BACK_PORT: ${BACK_PORT:-17}
+      SITE_HOST: ${SITE_HOST:-senici.smallapp.org}
+      BACK_HOST: ${BACK_HOST:-senici-back.smallapp.org}
+    ports:
+      - "${SITE_PORT:-15}:${SITE_PORT:-15}"
+      - "${BACK_PORT:-17}:${BACK_PORT:-17}"
+    volumes:
+      - ./certs:/etc/nginx/certs
+
+volumes:
+  senici-data:
