@@ -1,7 +1,7 @@
 # Compilation complète + déploiement de SenIci sur le VPS.
 #
 # 1. build   : compile l'APK Android et l'installateur Windows (workflow build.yml).
-# 2. deploy  : copie le site (site/) sur le VPS dans /opt/smallapp, écrit le .env
+# 2. deploy  : copie le site (site/) sur le VPS dans /opt/senici, écrit le .env
 #              à partir des secrets, lance docker compose, puis publie l'APK et
 #              l'.exe dans le backoffice (ils deviennent les versions proposées
 #              sur senici.smallapp.org).
@@ -38,7 +38,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEPLOY_DIR: /opt/smallapp
+  DEPLOY_DIR: /opt/senici
 
 jobs:
   build:

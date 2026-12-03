@@ -19,7 +19,7 @@ Le site public n'expose que `/api/releases` et `/download/…` ; le backoffice e
 `.github/workflows/deploy-complete.yml`, à chaque push sur `v2` (ou à la main) :
 
 1. compile l'APK et l'installateur Windows (`build.yml`) ;
-2. copie `site/` sur le VPS dans `/opt/smallapp`, écrit le `.env`, lance `docker compose up -d --build` ;
+2. copie `site/` sur le VPS dans `/opt/senici`, écrit le `.env`, lance `docker compose up -d --build` ;
 3. publie l'APK et l'.exe compilés dans le backoffice (ils deviennent les versions proposées sur le site).
 
 Secrets GitHub :
@@ -45,7 +45,7 @@ Variables GitHub optionnelles : `SENICI_SITE_PORT` (15), `SENICI_BACK_PORT` (17)
 
 **VPS** : ouvrir les ports 15 et 17 dans le pare-feu (ex. `ufw allow 15/tcp && ufw allow 17/tcp`). Docker et Docker Compose v2 doivent être installés.
 
-## Commandes utiles (sur le VPS, dans /opt/smallapp)
+## Commandes utiles (sur le VPS, dans /opt/senici)
 
 ```sh
 docker compose ps

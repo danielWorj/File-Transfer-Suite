@@ -1,5 +1,5 @@
 # SenIci — site vitrine et backoffice (React) + API de gestion des .apk/.exe (Python).
-# Déploiement : /opt/smallapp sur le VPS (voir .github/workflows/deploy-complete.yml).
+# Déploiement : /opt/senici sur le VPS (voir .github/workflows/deploy-complete.yml).
 # Variables : fichier .env à côté de ce fichier (voir .env.example).
 name: senici
 
