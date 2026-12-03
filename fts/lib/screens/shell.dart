@@ -43,8 +43,9 @@ class _ShellState extends State<Shell> {
     final msg = app.takeNotice();
     if (msg != null && mounted) {
       final error = app.noticeIsError;
+      final success = app.noticeIsSuccess;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) showToast(context, msg, error: error);
+        if (mounted) showToast(context, msg, error: error, success: success);
       });
     }
   }

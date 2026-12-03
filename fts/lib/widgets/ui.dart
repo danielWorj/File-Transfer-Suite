@@ -328,14 +328,62 @@ class SessionFileRow extends StatelessWidget {
   }
 }
 
-void showToast(BuildContext context, String msg, {bool error = false}) {
+/// Toast flottant : carte blanche avec liseré et icône selon le type
+/// (succès vert, information bleue, erreur rouge). Un seul à la fois ;
+/// se ferme seul ou d'un glissement.
+void showToast(BuildContext context, String msg, {bool error = false, bool success = false}) {
   final m = ScaffoldMessenger.maybeOf(context);
   if (m == null) return;
   m
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: error ? C.danger : C.ink,
-      duration: const Duration(seconds: 3),
-    ));
+    ..showSnackBar(buildToast(msg, error: error, success: success));
+}
+
+SnackBar buildToast(String msg, {bool error = false, bool success = false, double? width}) {
+  final (IconData icon, Color color, Color soft) = error
+      ? (Icons.error_outline, C.danger, C.dangerSoft)
+      : success
+          ? (Icons.check_circle_outline, C.success, C.successSoft)
+          : (Icons.info_outline, C.primary, C.primarySoft);
+  return SnackBar(
+    behavior: SnackBarBehavior.floating,
+    width: width,
+    margin: width == null ? const EdgeInsets.fromLTRB(16, 0, 16, 16) : null,
+    padding: EdgeInsets.zero,
+    elevation: 0,
+    backgroundColor: Colors.transparent,
+    duration: Duration(seconds: error ? 5 : 3),
+    dismissDirection: DismissDirection.horizontal,
+    content: Container(
+      decoration: BoxDecoration(
+        color: C.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: C.border),
+        boxShadow: const [BoxShadow(color: Color(0x26151B2C), blurRadius: 20, offset: Offset(0, 8))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(width: 4, color: color),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+              child: Row(children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+                  child: Icon(icon, size: 18, color: color),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(msg, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: C.ink, height: 1.35)),
+                ),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    ),
+  );
 }

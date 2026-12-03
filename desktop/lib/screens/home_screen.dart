@@ -113,7 +113,7 @@ class _QrCard extends StatelessWidget {
                       ? null
                       : () {
                           Clipboard.setData(ClipboardData(text: url));
-                          toast(context, 'Lien copié.');
+                          toast(context, 'Lien copié.', success: true);
                         },
                   icon: const Icon(Icons.copy_outlined, size: 16),
                 ),

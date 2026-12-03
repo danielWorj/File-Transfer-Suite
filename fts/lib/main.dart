@@ -6,6 +6,7 @@ import 'core/theme.dart';
 import 'screens/share_phone_screen.dart';
 import 'screens/shell.dart';
 import 'state/app_state.dart';
+import 'widgets/transfer_popup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +42,26 @@ class FtsApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const Shell(),
+        // Fenêtre de progression au-dessus de tous les écrans.
+        builder: (context, child) => Stack(children: [child!, const _Transfers()]),
       ),
+    );
+  }
+}
+
+class _Transfers extends StatelessWidget {
+  const _Transfers();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    return TransferPopupView(
+      batch: app.batch,
+      onHide: app.hideBatch,
+      onShow: app.showBatch,
+      onCancel: app.cancelBatch,
+      onClose: app.closeBatch,
+      onRetry: app.retryFailed,
     );
   }
 }

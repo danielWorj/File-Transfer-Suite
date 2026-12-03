@@ -192,8 +192,62 @@ class EmptyBlock extends StatelessWidget {
       );
 }
 
-void toast(BuildContext context, String msg, {bool error = false}) {
+/// Toast flottant en bas à droite : carte blanche avec liseré et icône selon
+/// le type (succès vert, information bleue, erreur rouge). Un seul à la fois.
+void toast(BuildContext context, String msg, {bool error = false, bool success = false}) {
+  final (IconData icon, Color color, Color soft) = error
+      ? (Icons.error_outline, C.danger, C.dangerSoft)
+      : success
+          ? (Icons.check_circle_outline, C.success, C.successSoft)
+          : (Icons.info_outline, C.primary, C.primarySoft);
+  final width = MediaQuery.sizeOf(context).width;
   ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? C.danger : C.ink));
+    ..showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      // Coin inférieur droit sur grand écran.
+      margin: width > 700 ? EdgeInsets.only(left: width - 444, right: 24, bottom: 24) : const EdgeInsets.all(16),
+      padding: EdgeInsets.zero,
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      duration: Duration(seconds: error ? 5 : 3),
+      dismissDirection: DismissDirection.horizontal,
+      content: Container(
+        decoration: BoxDecoration(
+          color: C.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: C.border),
+          boxShadow: const [BoxShadow(color: Color(0x26151B2C), blurRadius: 20, offset: Offset(0, 8))],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 4, color: color),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                child: Row(children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+                    child: Icon(icon, size: 18, color: color),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(msg, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: C.ink, height: 1.35)),
+                  ),
+                  IconButton(
+                    tooltip: 'Fermer',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
+                    icon: const Icon(Icons.close, size: 16, color: C.muted),
+                  ),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    ));
 }

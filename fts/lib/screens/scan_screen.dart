@@ -147,7 +147,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     if (err == null) {
       Navigator.of(context).pop();
-      showToast(context, 'Connecté à ${AppScope.read(context).hostName}');
+      showToast(context, 'Connecté à ${AppScope.read(context).hostName}', success: true);
     } else {
       setState(() {
         _busy = false;
@@ -387,5 +387,5 @@ Future<void> showManualEntry(BuildContext context) async {
   final app = AppScope.read(context);
   final err = await app.pair(v);
   if (!context.mounted) return;
-  showToast(context, err ?? 'Connecté à ${app.hostName}', error: err != null);
+  showToast(context, err ?? 'Connecté à ${app.hostName}', error: err != null, success: err == null);
 }

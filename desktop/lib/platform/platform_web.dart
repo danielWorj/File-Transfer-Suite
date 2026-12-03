@@ -46,7 +46,7 @@ Future<MultipartFile> toMultipart(XFile f) async => MultipartFile.fromBytes(awai
 Future<String> downloadDirLabel() async => 'le dossier Téléchargements du navigateur';
 
 /// Le navigateur gère l'enregistrement (lien de téléchargement).
-Future<String> saveFile(DesktopApi api, TransferFile f, void Function(double) onProgress) async {
+Future<String> saveFile(DesktopApi api, TransferFile f, void Function(double) onProgress, {CancelToken? cancel}) async {
   await launchUrl(Uri.parse(api.fileUrl(f.id, inline: false)), webOnlyWindowName: '_self');
   onProgress(1);
   return 'browser:${f.id}';

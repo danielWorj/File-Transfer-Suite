@@ -65,11 +65,11 @@ Future<String> _unique(Directory dir, String name) async {
 }
 
 /// Enregistre le fichier dans Téléchargements\SenIci. Retourne le chemin.
-Future<String> saveFile(DesktopApi api, TransferFile f, void Function(double) onProgress) async {
+Future<String> saveFile(DesktopApi api, TransferFile f, void Function(double) onProgress, {CancelToken? cancel}) async {
   final dir = await downloadDir();
   final path = await _unique(dir, f.name);
   try {
-    await api.download(f.id, path, onProgress: onProgress);
+    await api.download(f.id, path, onProgress: onProgress, cancel: cancel);
   } catch (_) {
     if (File(path).existsSync()) File(path).deleteSync();
     rethrow;

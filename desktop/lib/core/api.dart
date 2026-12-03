@@ -146,11 +146,12 @@ class DesktopApi {
     _check(r);
   }
 
-  Future<void> download(String id, String savePath, {void Function(double)? onProgress}) async {
+  Future<void> download(String id, String savePath, {void Function(double)? onProgress, CancelToken? cancel}) async {
     final r = await _guard(() => _dio.download(
           '$baseUrl/api/download/$id',
           savePath,
           options: Options(headers: _auth),
+          cancelToken: cancel,
           deleteOnError: true,
           onReceiveProgress: (a, t) {
             if (t > 0) onProgress?.call(a / t);

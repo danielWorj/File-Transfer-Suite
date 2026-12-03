@@ -9,6 +9,9 @@ import 'package:flutter/widgets.dart';
 
 import '../core/api.dart';
 import '../platform/platform.dart' as platform;
+import 'transfer_batch.dart';
+
+export 'transfer_batch.dart';
 
 enum ServerStatus { starting, running, error }
 
@@ -26,6 +29,9 @@ class UploadTask {
   String error = '';
   DateTime at = DateTime.now();
   CancelToken? cancel;
+
+  /// Ligne correspondante dans la fenêtre de progression.
+  BatchItem? item;
 }
 
 class DesktopState extends ChangeNotifier {
@@ -41,9 +47,11 @@ class DesktopState extends ChangeNotifier {
 
   String? notice;
   bool noticeError = false;
-  void _notify(String m, {bool error = false}) {
+  bool noticeSuccess = false;
+  void _notify(String m, {bool error = false, bool success = false}) {
     notice = m;
     noticeError = error;
+    noticeSuccess = success && !error;
     notifyListeners();
   }
 
@@ -145,10 +153,18 @@ class DesktopState extends ChangeNotifier {
   /// Chemins de fichiers ou de dossiers (Windows).
   void enqueuePaths(Iterable<String> paths) => enqueueFiles(platform.expandPaths(paths));
 
-  void enqueueFiles(List<XFile> list) {
+  Future<void> enqueueFiles(List<XFile> list) async {
     if (list.isEmpty) return;
     uploads.removeWhere((u) => u.status == UploadStatus.done);
-    uploads.addAll(list.map(UploadTask.new));
+    final tasks = list.map(UploadTask.new).toList();
+    for (final t in tasks) {
+      // Taille connue d'avance : progression globale juste.
+      try {
+        t.size = await t.file.length();
+      } catch (_) {}
+      t.item = _track('u:${identityHashCode(t)}', t.name, t.size, upload: true);
+    }
+    uploads.addAll(tasks);
     notifyListeners();
     _pump();
   }
@@ -157,7 +173,8 @@ class DesktopState extends ChangeNotifier {
     t
       ..status = UploadStatus.waiting
       ..error = ''
-      ..progress = 0;
+      ..progress = 0
+      ..item = _track('u:${identityHashCode(t)}', t.name, t.size, upload: true);
     notifyListeners();
     _pump();
   }
@@ -165,14 +182,94 @@ class DesktopState extends ChangeNotifier {
   void cancel(UploadTask t) {
     t.cancel?.cancel();
     uploads.remove(t);
-    notifyListeners();
+    if (t.item?.active ?? false) t.item!.status = ItemStatus.cancelled;
+    _itemFinished();
   }
 
   void cancelAll() {
-    for (final u in activeUploads) {
-      u.cancel?.cancel();
+    for (final u in uploads.where((u) => u.status == UploadStatus.waiting || u.status == UploadStatus.running).toList()) {
+      cancel(u);
     }
-    uploads.removeWhere((u) => u.status == UploadStatus.waiting || u.status == UploadStatus.running);
+  }
+
+  // ---------------------------------------------------------------- Fenêtre de progression
+
+  /// Lot en cours (ou terminé, tant que la fenêtre est ouverte).
+  TransferBatch? batch;
+  final Map<String, CancelToken> _dlCancel = {};
+
+  /// Ajoute un transfert au lot en cours, ou en ouvre un nouveau.
+  BatchItem _track(String key, String name, int size, {required bool upload}) {
+    var b = batch;
+    if (b == null || b.finished) b = batch = TransferBatch();
+    final existing = b.find(key);
+    if (existing != null && existing.active) return existing;
+    if (existing != null) b.items.remove(existing);
+    final item = BatchItem(key, name, size, upload: upload);
+    b.items.add(item);
+    return item;
+  }
+
+  void _progress(BatchItem item, double p) {
+    item.progress = p;
+    batch?.tick();
+    notifyListeners();
+  }
+
+  /// Fin d'un transfert : si la fenêtre est réduite et que tout est fini,
+  /// le résumé s'affiche en toast.
+  void _itemFinished() {
+    final b = batch;
+    if (b != null && b.finished && b.hidden) {
+      batch = null;
+      if (b.counted.isNotEmpty) _notify(b.summary, error: b.failed.isNotEmpty, success: b.failed.isEmpty);
+    }
+    notifyListeners();
+  }
+
+  void hideBatch() {
+    batch?.hidden = true;
+    _itemFinished();
+  }
+
+  void showBatch() {
+    batch?.hidden = false;
+    notifyListeners();
+  }
+
+  void closeBatch() {
+    if (batch?.running ?? false) return;
+    batch = null;
+    notifyListeners();
+  }
+
+  /// « Annuler » : arrête tous les envois et téléchargements du lot.
+  void cancelBatch() {
+    cancelAll();
+    for (final c in _dlCancel.values) {
+      c.cancel();
+    }
+    for (final i in batch?.items ?? const <BatchItem>[]) {
+      if (i.status == ItemStatus.waiting) i.status = ItemStatus.cancelled;
+    }
+    notifyListeners();
+  }
+
+  /// Relance les transferts en échec du lot.
+  void retryFailed() {
+    final b = batch;
+    if (b == null) return;
+    final failed = b.failed;
+    batch = null;
+    for (final i in failed) {
+      if (i.upload) {
+        final t = uploads.where((u) => u.item == i).firstOrNull;
+        if (t != null) retry(t);
+      } else {
+        final f = files.where((f) => 'd:${f.id}' == i.key).firstOrNull;
+        if (f != null) download(f);
+      }
+    }
     notifyListeners();
   }
 
@@ -186,6 +283,7 @@ class DesktopState extends ChangeNotifier {
         next
           ..status = UploadStatus.running
           ..cancel = CancelToken();
+        next.item?.status = ItemStatus.running;
         notifyListeners();
         try {
           await api!.upload(
@@ -194,18 +292,23 @@ class DesktopState extends ChangeNotifier {
             cancel: next.cancel,
             onProgress: (p) {
               next.progress = p;
-              notifyListeners();
+              final item = next.item;
+              item != null ? _progress(item, p) : notifyListeners();
             },
           );
           next.status = UploadStatus.done;
+          next.item?.status = ItemStatus.done;
         } catch (e) {
           if (!uploads.contains(next)) continue; // annulé
           next
             ..status = UploadStatus.failed
             ..error = '$e';
+          next.item
+            ?..status = ItemStatus.failed
+            ..error = '$e';
         }
         next.at = DateTime.now();
-        notifyListeners();
+        _itemFinished();
       }
     } finally {
       _pumping = false;
@@ -220,24 +323,39 @@ class DesktopState extends ChangeNotifier {
 
   bool isDownloaded(TransferFile f) => downloaded[f.id] != null && platform.savedExists(downloaded[f.id]!);
 
-  Future<String?> download(TransferFile f, {bool silent = false}) async {
+  /// Enregistre le fichier ; la progression s'affiche dans la fenêtre de transfert.
+  Future<String?> download(TransferFile f) async {
     if (isDownloaded(f)) return downloaded[f.id];
+    if (downloading.containsKey(f.id)) return null;
+    final item = _track('d:${f.id}', f.name, f.size, upload: false);
+    if (item.status == ItemStatus.cancelled) return null;
+    final cancel = CancelToken();
+    _dlCancel[f.id] = cancel;
     downloading[f.id] = 0;
+    item.status = ItemStatus.running;
+    batch?.savedIn = await platform.downloadDirLabel();
     notifyListeners();
     try {
       final path = await platform.saveFile(api!, f, (p) {
         downloading[f.id] = p;
-        notifyListeners();
-      });
+        _progress(item, p);
+      }, cancel: cancel);
       downloaded[f.id] = path;
-      if (!silent) _notify('Enregistré dans ${await platform.downloadDirLabel()}');
+      item.status = ItemStatus.done;
       return path;
     } catch (e) {
-      _notify('Échec : ${f.name} — $e', error: true);
+      if (cancel.isCancelled) {
+        item.status = ItemStatus.cancelled;
+      } else {
+        item
+          ..status = ItemStatus.failed
+          ..error = '$e';
+      }
       return null;
     } finally {
+      _dlCancel.remove(f.id);
       downloading.remove(f.id);
-      notifyListeners();
+      _itemFinished();
     }
   }
 
@@ -254,19 +372,22 @@ class DesktopState extends ChangeNotifier {
       await platform.openDownloadsUrl('${api!.baseUrl}/api/download-all?token=${Uri.encodeQueryComponent(api!.token)}&ids=$ids');
       ok = list.length;
     } else {
+      // Tous les fichiers sont annoncés d'avance : progression globale juste.
       for (final f in list) {
-        if (await download(f, silent: true) != null) ok++;
+        _track('d:${f.id}', f.name, f.size, upload: false);
+      }
+      notifyListeners();
+      for (final f in list) {
+        if (batch?.find('d:${f.id}')?.status == ItemStatus.cancelled) continue;
+        if (await download(f) != null) ok++;
       }
     }
     bulkRunning = false;
-    final where = await platform.downloadDirLabel();
-    _notify(
-      ok == list.length
-          ? '$ok fichier${ok > 1 ? 's' : ''} enregistré${ok > 1 ? 's' : ''} dans $where'
-          : '$ok sur ${list.length} fichiers enregistrés.',
-      error: ok != list.length,
-    );
-    if (ok > 0) await platform.openDownloads();
+    // Fin affichée dans la fenêtre de transfert (« Ouvrir le dossier »).
+    if (platform.isWebPreview) {
+      _notify('$ok fichier${ok > 1 ? 's' : ''} : téléchargement lancé dans le navigateur.', success: true);
+    }
+    notifyListeners();
   }
 
   Future<void> openFolder() => platform.openDownloads();
