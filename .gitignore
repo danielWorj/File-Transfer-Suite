@@ -30,3 +30,6 @@ web/
 ui/files (6)/
 
 backend/mobile/
+
+# --- Secrets de déploiement (jamais dans le dépôt) ---
+deploy/

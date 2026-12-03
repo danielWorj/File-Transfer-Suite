@@ -58,6 +58,9 @@ Future<void> openDownloads() async {}
 
 Future<void> openDownloadsUrl(String url) async => launchUrl(Uri.parse(url), webOnlyWindowName: '_self');
 
+/// Aperçu web : pas d'accès aux Paramètres Windows.
+Future<bool> openWindowsSettings(String page) async => false;
+
 Future<bool> openWithDefault(DesktopApi api, TransferFile f, String? saved) =>
     launchUrl(Uri.parse(api.fileUrl(f.id)), webOnlyWindowName: '_blank');
 

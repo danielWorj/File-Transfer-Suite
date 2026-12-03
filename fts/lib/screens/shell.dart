@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/storage.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
+import '../widgets/network_gate.dart';
 import '../widgets/ui.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
@@ -153,8 +154,12 @@ class ScreenHeader extends StatelessWidget {
 }
 
 /// Ouvre le scanner ; retourne quand la connexion est établie ou annulée.
-Future<void> openScanner(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanScreen()));
+/// Sans WiFi ni point d'accès, explique d'abord comment relier les appareils.
+Future<void> openScanner(BuildContext context) async {
+  if (!await ensureLocalNetwork(context, NetPurpose.connect)) return;
+  if (!context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanScreen()));
+}
 
 /// Feuille « Paramètres » : PC connecté, dossier, autorisation.
 Future<void> openSettings(BuildContext context) async {

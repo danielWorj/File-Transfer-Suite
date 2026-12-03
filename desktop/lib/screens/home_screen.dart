@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../state/desktop_state.dart';
+import '../ui/network_help.dart';
 import '../ui/widgets.dart';
 import 'send_screen.dart';
 import 'shell.dart';
@@ -69,9 +70,19 @@ class _QrCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(border: Border.all(color: C.border), borderRadius: BorderRadius.circular(kRadius)),
               child: url == null
-                  ? const Center(
-                      child: Text('Aucun réseau détecté.\nConnectez ce PC au WiFi.',
-                          textAlign: TextAlign.center, style: TextStyle(color: C.danger, fontSize: 13)))
+                  ? Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.wifi_off_outlined, color: C.danger),
+                        const SizedBox(height: 8),
+                        const Text('Aucun réseau détecté.\nConnectez ce PC au WiFi.',
+                            textAlign: TextAlign.center, style: TextStyle(color: C.danger, fontSize: 13)),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: () => showNoNetworkDialog(context),
+                          child: const Text('Pas de WiFi ?'),
+                        ),
+                      ]),
+                    )
                   : QrImageView(
                       data: url,
                       padding: EdgeInsets.zero,
@@ -110,7 +121,11 @@ class _QrCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             const Text('Le téléphone doit être connecté au même WiFi que ce PC.',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.muted)),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.muted, fontWeight: FontWeight.w600)),
+            TextButton(
+              onPressed: () => showNoNetworkDialog(context),
+              child: const Text('Pas de WiFi ? Utiliser un point d’accès', style: TextStyle(fontSize: 12)),
+            ),
           ]),
         ),
       ]),

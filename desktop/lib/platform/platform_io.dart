@@ -81,6 +81,15 @@ bool savedExists(String path) => File(path).existsSync();
 
 Future<void> openDownloadsUrl(String url) async => launchUrl(Uri.parse(url));
 
+/// Page des Paramètres Windows (ex. « network-mobilehotspot », « network-wifi »).
+Future<bool> openWindowsSettings(String page) async {
+  try {
+    return await launchUrl(Uri.parse('ms-settings:$page'));
+  } catch (_) {
+    return false;
+  }
+}
+
 Future<void> openDownloads() async => launchUrl(Uri.directory((await downloadDir()).path));
 
 Future<String> _tempCopy(DesktopApi api, TransferFile f, String? saved) async {

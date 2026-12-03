@@ -102,6 +102,20 @@ h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; }
 .steps b { display: block; }
 .steps p { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
+/* ---------------------------------------------------------------- Même WiFi */
+.net { margin-top: 24px; background: var(--primary-soft); border: 1px solid #C9D6F5; border-radius: var(--radius); padding: 28px; }
+.net-head { display: flex; gap: 18px; align-items: flex-start; }
+.net-head > svg, .net-alt > svg, .group-note svg, .dl-reminder svg { flex: none; fill: var(--primary); }
+.net-head > svg { width: 44px; height: 44px; padding: 9px; background: var(--surface); border-radius: var(--radius); }
+.net-head h2 { font-size: 26px; }
+.net-head p { color: var(--ink2); margin-top: 6px; max-width: 46em; }
+.net-grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 12px; margin-top: 22px; }
+.net-grid > div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.net-grid b { color: var(--navy); }
+.net-grid p { color: var(--ink2); font-size: 14px; margin-top: 4px; }
+.net-alt { display: flex; gap: 12px; }
+.net-alt > svg { width: 24px; height: 24px; margin-top: 2px; }
+
 /* ---------------------------------------------------------------- Les trois écrans */
 .show { padding: 56px 0 24px; display: grid; gap: 88px; }
 .show-row { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 56px; align-items: center; }
@@ -109,6 +123,30 @@ h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; }
 .show-text h2 { font-size: 30px; line-height: 1.15; }
 .show-text p:not(.kicker) { color: var(--ink2); margin-top: 14px; font-size: 17px; }
 .show-row .phone { width: min(300px, 70%); justify-self: center; }
+
+/* ---------------------------------------------------------------- Partage à plusieurs */
+.group {
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center;
+  margin-top: 88px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px;
+}
+.group h2 { font-size: 30px; line-height: 1.15; }
+.group-lead { color: var(--ink2); font-size: 17px; margin-top: 14px; }
+.group-steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.group-steps li { display: flex; gap: 12px; }
+.group-steps li > span {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px;
+}
+.group-steps b { display: block; color: var(--navy); }
+.group-steps p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.group-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 22px; padding: 12px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--ink2); font-size: 14px; }
+.group-note svg { width: 20px; height: 20px; margin-top: 1px; }
+.group-diagram { width: 100%; max-width: 380px; justify-self: center; }
+.gd-link { stroke: #C9D6F5; stroke-width: 2.5; stroke-dasharray: 6 6; }
+.gd-host { fill: var(--primary); }
+.gd-guest { fill: var(--bezel); }
+.gd-screen { fill: #fff; opacity: .92; }
+.gd-label { font: 600 14px Inter, system-ui, sans-serif; fill: var(--primary); text-anchor: middle; }
 
 /* ---------------------------------------------------------------- Points forts */
 .perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 80px 0 24px; }
@@ -125,6 +163,11 @@ h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; }
 .dl-head b { display: block; font-size: 18px; }
 .dl-head span { color: var(--muted); font-size: 14px; }
 .dl-card .fine { margin-top: 0; }
+.dl-reminder {
+  display: flex; gap: 10px; align-items: center; justify-content: center; max-width: 820px; margin: -8px auto 20px;
+  padding: 12px 16px; background: var(--primary-soft); border: 1px solid #C9D6F5; border-radius: var(--radius); color: var(--ink2); font-size: 15px;
+}
+.dl-reminder svg { width: 22px; height: 22px; }
 
 /* ---------------------------------------------------------------- Pied */
 .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px 0 32px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
@@ -135,9 +178,17 @@ h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; }
   .show-row, .show-row.reverse { grid-template-columns: 1fr; gap: 28px; }
   .show-row.reverse .show-text { order: 0; }
   .steps ol, .perks { grid-template-columns: 1fr 1fr; }
+  .net-grid { grid-template-columns: 1fr 1fr; }
+  .net-alt { grid-column: 1 / -1; }
+  .group { grid-template-columns: 1fr; gap: 32px; padding: 28px; }
+  .group-diagram { max-width: 280px; }
 }
 @media (max-width: 600px) {
-  .steps ol, .perks, .dl-grid { grid-template-columns: 1fr; }
+  .steps ol, .perks, .dl-grid, .net-grid, .group-steps { grid-template-columns: 1fr; }
+  .net, .group { padding: 20px; }
+  .net-head { flex-direction: column; gap: 12px; }
+  .net-head h2 { font-size: 22px; }
+  .dl-reminder { justify-content: flex-start; }
   .cta .btn { flex: 1; }
   .phone .phone-screen { border-radius: 24px; padding: 6px; }
   .phone-screen img { border-radius: 19px; }

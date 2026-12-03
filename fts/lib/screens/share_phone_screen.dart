@@ -10,11 +10,16 @@ import '../core/phone_host.dart';
 import '../core/storage.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
+import '../widgets/network_gate.dart';
 import '../widgets/ui.dart';
 
 /// Ouvre l'écran de partage (sans doublon si déjà affiché).
+/// Sans WiFi ni point d'accès, propose d'abord d'activer le point d'accès.
 Future<void> openPhoneShare(BuildContext context) async {
   if (SharePhoneScreen.isOpen) return;
+  final host = AppScope.read(context).host;
+  if (!host.running && !await ensureLocalNetwork(context, NetPurpose.share)) return;
+  if (!context.mounted || SharePhoneScreen.isOpen) return;
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SharePhoneScreen()));
 }
 
@@ -176,7 +181,13 @@ class _SharePhoneScreenState extends State<SharePhoneScreen> with WidgetsBinding
           icon: Icons.wifi_off_outlined,
           title: 'Partage impossible',
           text: _error!,
-          action: OutlinedButton(onPressed: _start, child: const Text('Réessayer')),
+          // Le réseau a disparu entre-temps : même aide que depuis l'accueil.
+          action: OutlinedButton(
+            onPressed: () async {
+              if (await ensureLocalNetwork(context, NetPurpose.share) && mounted) _start();
+            },
+            child: const Text('Réessayer'),
+          ),
         ),
       ]);
     }

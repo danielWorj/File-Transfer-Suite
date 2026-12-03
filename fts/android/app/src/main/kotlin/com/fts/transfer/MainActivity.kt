@@ -2,6 +2,7 @@ package com.fts.transfer
 
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -39,6 +40,15 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Réglages réseau (fenêtre « pas de WiFi ») : une app ne peut pas
+        // activer le point d'accès elle-même, on ouvre le bon écran.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "senici/system").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "openHotspotSettings" -> result.success(openFirst(hotspotIntents()))
+                "openWifiSettings" -> result.success(openFirst(listOf(Intent(Settings.ACTION_WIFI_SETTINGS))))
+                else -> result.notImplemented()
+            }
+        }
         ShareService.onStoppedByUser = {
             runOnUiThread { channel?.invokeMethod("stoppedByUser", null) }
         }
@@ -56,6 +66,32 @@ class MainActivity : FlutterActivity() {
             intent.removeExtra("open")
             channel?.invokeMethod("openShare", null)
         }
+    }
+
+    /**
+     * Écran « Point d'accès » : il n'a pas d'action publique, son nom varie
+     * selon les fabricants. On tente les plus courants, puis les réglages
+     * réseau généraux (d'où le point d'accès est à un clic).
+     */
+    private fun hotspotIntents(): List<Intent> = listOf(
+        Intent().setClassName("com.android.settings", "com.android.settings.TetherSettings"),
+        Intent().setClassName("com.android.settings", "com.android.settings.Settings\$TetherSettingsActivity"),
+        Intent().setClassName("com.android.settings", "com.android.settings.Settings\$WifiTetherSettingsActivity"),
+        Intent(Settings.ACTION_WIRELESS_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS),
+    )
+
+    /** Ouvre le premier écran disponible ; false si aucun. */
+    private fun openFirst(intents: List<Intent>): Boolean {
+        for (i in intents) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return true
+            } catch (_: Exception) {
+                // Activité absente ou non exportée sur ce modèle : suivante.
+            }
+        }
+        return false
     }
 
     override fun onDestroy() {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../state/desktop_state.dart';
+import '../ui/network_help.dart';
 import '../ui/widgets.dart';
 import 'files_screen.dart';
 import 'history_screen.dart';
@@ -34,7 +35,25 @@ class _ShellState extends State<Shell> {
     }
   }
 
+  /// Fenêtre « pas de réseau » déjà montrée pour la coupure en cours.
+  bool _netPrompted = false;
+
+  void _checkNetwork() {
+    final s = _s!;
+    if (s.status != ServerStatus.running || s.info == null || s.isWebPreview) return;
+    if (s.info!.pairingUrl != null) {
+      _netPrompted = false; // réseau revenu : on pourra prévenir à la prochaine coupure
+      return;
+    }
+    if (_netPrompted) return;
+    _netPrompted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showNoNetworkDialog(context);
+    });
+  }
+
   void _onState() {
+    _checkNetwork();
     final msg = _s!.takeNotice();
     if (msg != null) {
       final err = _s!.noticeError;

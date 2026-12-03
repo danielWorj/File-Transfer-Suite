@@ -104,7 +104,7 @@ class _NotConnected extends StatelessWidget {
               const SizedBox(height: 14),
               for (final (i, s) in const [
                 'Lancez SenIci sur votre ordinateur',
-                'Connectez les deux appareils au même WiFi',
+                "Connectez les deux appareils au même WiFi (ou au point d'accès du téléphone)",
                 'Scannez le QR code affiché sur le PC',
               ].indexed)
                 Padding(
